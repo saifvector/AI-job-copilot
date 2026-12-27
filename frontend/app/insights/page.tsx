@@ -4,22 +4,12 @@ import * as React from 'react';
 import Link from 'next/link';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/common/page-header';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { useDashboardStore } from '@/store/dashboard-store';
 import { useAnalyticsStore } from '@/store/analytics-store';
 import { MatchInsightsTable, SkillGapWidget } from '@/features/dashboard';
-import {
-  Bookmark,
-  Compass,
-  Filter,
-  Layers,
-  LayoutDashboard,
-  RefreshCw,
-  Sparkles,
-  Target,
-} from 'lucide-react';
+import { Bookmark, RefreshCw } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function InsightsPage() {
   const {
@@ -32,7 +22,6 @@ export default function InsightsPage() {
   } = useDashboardStore();
 
   const { skillGaps, fetchSkillGaps } = useAnalyticsStore();
-
   const [filterMode, setFilterMode] = React.useState<'all' | 'saved'>('all');
 
   React.useEffect(() => {
@@ -49,14 +38,9 @@ export default function InsightsPage() {
     <AppShell>
       <PageHeader
         title="Match Insights"
-        description="Exploration workspace for top ranked opportunities, missing qualifications, and bookmarked roles."
-        badge={
-          <Badge variant="outline" className="font-mono text-xs">
-            Opportunities
-          </Badge>
-        }
+        description="Inspect top-ranked opportunities, missing qualifications, and your saved bookmarks."
         action={
-          <div className="flex items-center gap-2">
+          <>
             <Button
               variant="outline"
               size="sm"
@@ -65,66 +49,64 @@ export default function InsightsPage() {
                 fetchSkillGaps();
               }}
               disabled={loading}
-              className="h-8 gap-1.5 text-xs"
+              leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />}
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </Button>
-
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center justify-center rounded-md text-xs font-medium h-8 px-3 border border-border bg-background hover:bg-muted text-foreground transition-colors"
-            >
-              <LayoutDashboard className="h-3.5 w-3.5 mr-1.5" />
-              Dashboard
+            <Link href="/dashboard">
+              <Button variant="ghost" size="sm">Dashboard</Button>
             </Link>
-          </div>
+          </>
         }
       />
 
       <div className="space-y-6">
-        {/* Error banner if any */}
         {error && (
-          <Card className="border-rose-500/20 bg-rose-500/5">
-            <CardContent className="p-4 flex items-center justify-between text-xs text-rose-500">
-              <span>{error}</span>
-              <Button variant="ghost" size="sm" onClick={() => fetchDashboard()} className="h-7 text-xs">
-                Retry
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Filter bar */}
-        <div className="flex items-center justify-between p-2.5 rounded-xl border border-border/70 bg-card/60">
-          <div className="flex items-center gap-2">
-            <Button
-              variant={filterMode === 'all' ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setFilterMode('all')}
-              className="h-8 text-xs gap-1.5"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              All Top Matches ({insights.length})
-            </Button>
-
-            <Button
-              variant={filterMode === 'saved' ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setFilterMode('saved')}
-              className="h-8 text-xs gap-1.5"
-            >
-              <Bookmark className="h-3.5 w-3.5 text-amber-500" />
-              Saved Bookmarks ({savedJobIds.length})
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13px] text-destructive"
+          >
+            <span>{error}</span>
+            <Button variant="ghost" size="sm" onClick={() => fetchDashboard()}>
+              Retry
             </Button>
           </div>
+        )}
 
-          <span className="text-xs text-muted-foreground mr-2 font-mono">
-            {displayedMatches.length} opportunity results
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex h-9 items-center gap-0.5 rounded-md border border-border bg-surface-subtle p-0.5">
+            <button
+              type="button"
+              onClick={() => setFilterMode('all')}
+              className={cn(
+                'h-full rounded-[5px] px-3 text-xs font-medium transition-colors cursor-pointer',
+                filterMode === 'all'
+                  ? 'bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              All matches ({insights.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('saved')}
+              className={cn(
+                'inline-flex items-center gap-1.5 h-full rounded-[5px] px-3 text-xs font-medium transition-colors cursor-pointer',
+                filterMode === 'saved'
+                  ? 'bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <Bookmark className="h-3 w-3" aria-hidden="true" />
+              <span>Saved ({savedJobIds.length})</span>
+            </button>
+          </div>
+
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {displayedMatches.length} results
           </span>
         </div>
 
-        {/* Top Matches Table */}
         <MatchInsightsTable
           matches={displayedMatches}
           savedJobIds={savedJobIds}
@@ -132,7 +114,6 @@ export default function InsightsPage() {
           loading={loading}
         />
 
-        {/* Skill Gap Analysis Intelligence */}
         <SkillGapWidget data={skillGaps} loading={loading} />
       </div>
     </AppShell>

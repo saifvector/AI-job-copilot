@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Moon, Sun, Laptop } from 'lucide-react';
+import { Moon, Sun, Monitor } from 'lucide-react';
 import { useTheme } from '@/hooks/use-theme';
 import { useMounted } from '@/hooks/use-mounted';
 
@@ -10,7 +10,7 @@ export function ThemeToggle() {
   const mounted = useMounted();
 
   if (!mounted) {
-    return <div className="h-9 w-9 rounded-md border border-input bg-background/50" />;
+    return <div className="h-8 w-8 rounded-md border border-border bg-card" aria-hidden="true" />;
   }
 
   const cycleTheme = () => {
@@ -21,14 +21,15 @@ export function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={cycleTheme}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-input bg-background/50 text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      aria-label={`Current theme: ${theme}. Click to switch theme.`}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-[color,background-color,border-color,transform] duration-150 hover:bg-accent hover:text-foreground active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={`Color theme: ${theme}. Activate to switch theme.`}
       title={`Theme: ${theme}`}
     >
-      {theme === 'dark' && <Moon className="h-4 w-4 text-cyan-400" />}
-      {theme === 'light' && <Sun className="h-4 w-4 text-amber-500" />}
-      {theme === 'system' && <Laptop className="h-4 w-4 text-muted-foreground" />}
+      {theme === 'dark' && <Moon className="h-3.5 w-3.5" aria-hidden="true" />}
+      {theme === 'light' && <Sun className="h-3.5 w-3.5" aria-hidden="true" />}
+      {theme === 'system' && <Monitor className="h-3.5 w-3.5" aria-hidden="true" />}
     </button>
   );
 }

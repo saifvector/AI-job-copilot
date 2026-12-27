@@ -37,21 +37,21 @@ const INTERACTION_CONFIG: Record<
   InteractionType,
   { label: string; icon: React.ComponentType<{ className?: string }>; color: string }
 > = {
-  Message: { label: 'Message / DM', icon: MessageSquare, color: 'text-blue-500 bg-blue-500/10 border-blue-500/30' },
-  Email: { label: 'Email', icon: Mail, color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30' },
-  Call: { label: 'Phone Call', icon: PhoneCall, color: 'text-amber-500 bg-amber-500/10 border-amber-500/30' },
-  Interview: { label: 'Interview', icon: Video, color: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/30' },
-  Referral: { label: 'Referral Touchpoint', icon: Award, color: 'text-purple-500 bg-purple-500/10 border-purple-500/30' },
+  Message: { label: 'Message / DM', icon: MessageSquare, color: 'text-info bg-info/10 border-info/25' },
+  Email: { label: 'Email', icon: Mail, color: 'text-success bg-success/10 border-success/25' },
+  Call: { label: 'Phone Call', icon: PhoneCall, color: 'text-warning bg-warning/10 border-warning/30' },
+  Interview: { label: 'Interview', icon: Video, color: 'text-info bg-info/10 border-info/30' },
+  Referral: { label: 'Referral Touchpoint', icon: Award, color: 'text-primary bg-primary/10 border-primary/25' },
 };
 
 const REFERRAL_STATUS_CONFIG: Record<
   ReferralStatus,
   { label: string; color: string }
 > = {
-  Requested: { label: 'Requested', color: 'bg-blue-500/10 text-blue-400 border-blue-500/30' },
-  Pending: { label: 'Pending Review', color: 'bg-amber-500/10 text-amber-400 border-amber-500/30' },
-  Received: { label: 'Received / Endorsed', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' },
-  Declined: { label: 'Declined', color: 'bg-rose-500/10 text-rose-400 border-rose-500/30' },
+  Requested: { label: 'Requested', color: 'bg-info/10 text-info border-info/25' },
+  Pending: { label: 'Pending Review', color: 'bg-warning/10 text-warning border-warning/30' },
+  Received: { label: 'Received / Endorsed', color: 'bg-success/10 text-success border-success/25' },
+  Declined: { label: 'Declined', color: 'bg-destructive/10 text-destructive border-destructive/30' },
 };
 
 function formatFullDate(dateStr: string): string {
@@ -130,7 +130,7 @@ export function RecruiterDetailModal({
                   href={`mailto:${recruiter.email}`}
                   className="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
                 >
-                  <Mail className="h-3.5 w-3.5 text-blue-500" />
+                  <Mail className="h-3.5 w-3.5 text-info" />
                   <span>{recruiter.email}</span>
                 </a>
               )}
@@ -140,7 +140,7 @@ export function RecruiterDetailModal({
                   href={recruiter.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 font-medium transition-colors"
+                  className="inline-flex items-center gap-1.5 text-info hover:text-blue-300 font-medium transition-colors"
                 >
                   <Linkedin className="h-3.5 w-3.5" />
                   <span>LinkedIn Profile</span>
@@ -155,10 +155,10 @@ export function RecruiterDetailModal({
             size="sm"
             onClick={handleDelete}
             disabled={isDeleting}
-            className="text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 text-xs h-8 gap-1.5"
+            className="text-destructive hover:text-destructive hover:bg-destructive/10 text-xs h-8 gap-1.5"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>{isDeleting ? 'Deleting...' : 'Delete'}</span>
+            <span>{isDeleting ? 'Deleting…' : 'Delete'}</span>
           </Button>
         </div>
 
@@ -177,7 +177,7 @@ export function RecruiterDetailModal({
             variant="outline"
             size="sm"
             onClick={() => onAddReferral(recruiter)}
-            className="text-xs h-8 gap-1.5 border-border/70 hover:border-purple-500/50 text-purple-400"
+            className="text-xs h-8 gap-1.5 border-border/70 hover:border-purple-500/50 text-primary"
           >
             <Award className="h-3.5 w-3.5" />
             <span>Request Referral</span>
@@ -202,7 +202,7 @@ export function RecruiterDetailModal({
             onClick={() => setActiveTab('referrals')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 ${
               activeTab === 'referrals'
-                ? 'bg-purple-500/10 text-purple-400'
+                ? 'bg-primary/10 text-primary'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
             }`}
           >
@@ -214,7 +214,7 @@ export function RecruiterDetailModal({
             onClick={() => setActiveTab('notes')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 ${
               activeTab === 'notes'
-                ? 'bg-amber-500/10 text-amber-400'
+                ? 'bg-warning/10 text-warning'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
             }`}
           >
@@ -249,7 +249,7 @@ export function RecruiterDetailModal({
                     INTERACTION_CONFIG[interaction.interactionType as InteractionType] || {
                       label: interaction.interactionType,
                       icon: MessageSquare,
-                      color: 'text-blue-500 bg-blue-500/10 border-blue-500/30',
+                      color: 'text-info bg-info/10 border-info/25',
                     };
                   const Icon = cfg.icon;
 
@@ -343,7 +343,7 @@ export function RecruiterDetailModal({
         {activeTab === 'notes' && (
           <div className="p-4 rounded-lg border border-border/60 bg-muted/20 space-y-2">
             <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <FileText className="h-3.5 w-3.5 text-amber-500" />
+              <FileText className="h-3.5 w-3.5 text-warning" />
               <span>Relationship Background & Context</span>
             </span>
             <p className="text-xs text-foreground/90 whitespace-pre-wrap leading-relaxed">

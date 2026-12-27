@@ -49,12 +49,12 @@ export function CoachingRoadmap({ coaching, loading = false }: CoachingRoadmapPr
   const getPriorityBadge = (priority: string) => {
     switch (priority.toLowerCase()) {
       case 'high':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/30';
+        return 'bg-destructive/10 text-destructive border-destructive/30';
       case 'medium':
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+        return 'bg-warning/10 text-warning border-warning/30';
       case 'low':
       default:
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+        return 'bg-success/10 text-success border-success/25';
     }
   };
 
@@ -78,7 +78,7 @@ export function CoachingRoadmap({ coaching, loading = false }: CoachingRoadmapPr
           {roadmap.map((step, idx) => (
             <Card
               key={idx}
-              className="p-4 border-border/60 bg-card/70 backdrop-blur-sm hover:border-primary/50 transition-all flex flex-col justify-between"
+              className="p-4 border-border/60 bg-card/70 backdrop-blur-sm hover:border-primary/50 transition-[color,background-color,border-color,opacity,transform] flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -135,7 +135,7 @@ export function CoachingRoadmap({ coaching, loading = false }: CoachingRoadmapPr
             {recommendations.map((rec, idx) => (
               <Card
                 key={idx}
-                className="p-3.5 border-border/50 bg-card/60 backdrop-blur-sm hover:border-border transition-all flex flex-col justify-between"
+                className="p-3.5 border-border/50 bg-card/60 backdrop-blur-sm hover:border-border transition-[color,background-color,border-color,opacity,transform] flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">

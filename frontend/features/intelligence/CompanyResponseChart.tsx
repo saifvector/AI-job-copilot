@@ -89,9 +89,9 @@ export function CompanyResponseChart({ data, loading }: CompanyResponseChartProp
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-                <Bar dataKey="sent" name="Submissions" fill="#64748b" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="responses" name="Responses" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="interviews" name="Interviews" fill="#10b981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="sent" name="Submissions" fill="hsl(var(--chart-5))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="responses" name="Responses" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="interviews" name="Interviews" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

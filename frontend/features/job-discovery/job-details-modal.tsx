@@ -76,7 +76,7 @@ export function JobDetailsModal({ job, isOpen, onClose }: JobDetailsModalProps) 
           <Button
             size="sm"
             onClick={() => window.open(job.applyUrl, '_blank', 'noopener,noreferrer')}
-            className="gap-2 bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-500 text-white shadow-md"
+            className="gap-2 bg-primary hover:opacity-92 text-white shadow-md"
           >
             <span>Apply on {job.source}</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -89,7 +89,7 @@ export function JobDetailsModal({ job, isOpen, onClose }: JobDetailsModalProps) 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border/60 bg-muted/20 p-4">
           <div className="space-y-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-              <DollarSign className="h-3.5 w-3.5 text-emerald-500" /> Compensation
+              <DollarSign className="h-3.5 w-3.5 text-success" /> Compensation
             </span>
             <p className="text-sm font-semibold text-foreground">
               {formatSalary(job.salaryMin, job.salaryMax, job.currency || 'USD')}
@@ -135,7 +135,7 @@ export function JobDetailsModal({ job, isOpen, onClose }: JobDetailsModalProps) 
         {job.requirements && (
           <div className="space-y-2">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> Requirements
+              <CheckCircle2 className="h-3.5 w-3.5 text-success" /> Requirements
             </h4>
             <div className="text-sm text-foreground/90 whitespace-pre-line leading-relaxed rounded-xl border border-border/40 bg-muted/10 p-4">
               {job.requirements}

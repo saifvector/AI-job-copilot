@@ -16,14 +16,8 @@ import {
 } from '@/features/intelligence';
 import {
   AlertCircle,
-  Award,
-  BarChart3,
-  Brain,
-  Briefcase,
   Building2,
-  Calendar,
   CheckCircle2,
-  Clock,
   Compass,
   FileText,
   Filter,
@@ -34,7 +28,6 @@ import {
   Sparkles,
   Target,
   TrendingUp,
-  XCircle,
 } from 'lucide-react';
 
 export default function CareerIntelligencePage() {
@@ -91,14 +84,8 @@ export default function CareerIntelligencePage() {
   return (
     <AppShell>
       <PageHeader
-        title="Career Intelligence & Outcome Learning"
-        description="Learn from real hiring outcomes: correlate interview and offer conversion with resumes, competencies, employers, and application strategies."
-        badge={
-          <Badge variant="outline" className="font-mono text-xs gap-1 border-primary/30 text-primary">
-            <Brain className="h-3 w-3" />
-            Outcome Feedback Loop
-          </Badge>
-        }
+        title="Career Intelligence"
+        description="Empirical outcome feedback loop correlating resumes, skills, employers, and channels with real hiring responses."
         action={
           <div className="flex items-center gap-2">
             <Button
@@ -154,75 +141,51 @@ export default function CareerIntelligencePage() {
         </div>
       )}
 
-      {/* Top Level Key Telemetry Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <Card className="bg-card/40 border-border/60">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Total Applications
-              </span>
-              <Briefcase className="h-4 w-4 text-blue-400" />
-            </div>
-            <div className="mt-2 text-2xl font-bold">{summary?.totalApplications ?? 0}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {summary?.totalOutcomes ?? 0} documented milestone outcomes
-            </p>
-          </CardContent>
-        </Card>
+      {/* Top Level Key Telemetry Ledger */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 border border-border rounded-lg bg-card divide-y lg:divide-y-0 lg:divide-x divide-border overflow-hidden mb-6">
+        <div className="p-5">
+          <span className="text-[11px] font-medium text-muted-foreground">Applications tracked</span>
+          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">
+            {summary?.totalApplications ?? 0}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1 tabular-nums">
+            {summary?.totalOutcomes ?? 0} milestone outcomes logged
+          </p>
+        </div>
 
-        <Card className="bg-card/40 border-border/60">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Interview Rate
-              </span>
-              <Award className="h-4 w-4 text-emerald-400" />
-            </div>
-            <div className="mt-2 text-2xl font-bold text-emerald-400">
-              {summary ? (summary.interviewRate * 100).toFixed(1) : '0.0'}%
-            </div>
-            <div className="mt-1.5 h-1.5 w-full bg-muted/40 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-emerald-500 rounded-full"
-                style={{ width: `${Math.min(100, (summary?.interviewRate ?? 0) * 100)}%` }}
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="p-5">
+          <span className="text-[11px] font-medium text-muted-foreground">Interview rate</span>
+          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-success">
+            {summary ? (summary.interviewRate * 100).toFixed(1) : '0.0'}%
+          </div>
+          <div className="mt-2 h-1.5 w-full bg-secondary rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary rounded-full"
+              style={{ width: `${Math.min(100, (summary?.interviewRate ?? 0) * 100)}%` }}
+            />
+          </div>
+        </div>
 
-        <Card className="bg-card/40 border-border/60">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Offer Rate
-              </span>
-              <Sparkles className="h-4 w-4 text-purple-400" />
-            </div>
-            <div className="mt-2 text-2xl font-bold text-purple-400">
-              {summary ? (summary.offerRate * 100).toFixed(1) : '0.0'}%
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {summary?.offersReceived ?? 0} received formal offers
-            </p>
-          </CardContent>
-        </Card>
+        <div className="p-5">
+          <span className="text-[11px] font-medium text-muted-foreground">Offer rate</span>
+          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">
+            {summary ? (summary.offerRate * 100).toFixed(1) : '0.0'}%
+          </div>
+          <p className="text-xs text-muted-foreground mt-1 tabular-nums">
+            {summary?.offersReceived ?? 0} formal offers recorded
+          </p>
+        </div>
 
-        <Card className="bg-card/40 border-border/60">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Avg Turnaround
-              </span>
-              <Clock className="h-4 w-4 text-amber-400" />
-            </div>
-            <div className="mt-2 text-2xl font-bold">
-              {summary?.avgResponseDays ?? 0}{' '}
-              <span className="text-xs font-normal text-muted-foreground">days</span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">Median: {summary?.medianResponseDays ?? 0} days</p>
-          </CardContent>
-        </Card>
+        <div className="p-5">
+          <span className="text-[11px] font-medium text-muted-foreground">Avg turnaround</span>
+          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-foreground">
+            {summary?.avgResponseDays ?? 0}{' '}
+            <span className="text-xs font-normal text-muted-foreground">days</span>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1 tabular-nums">
+            Median {summary?.medianResponseDays ?? 0} days
+          </p>
+        </div>
       </div>
 
       {/* Tabs Bar */}
@@ -303,10 +266,10 @@ export default function CareerIntelligencePage() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {[
-                    { key: 'APPLIED', label: 'Submitted / In Review', color: 'bg-blue-500' },
-                    { key: 'ASSESSMENT', label: 'Technical Assessment', color: 'bg-cyan-500' },
+                    { key: 'APPLIED', label: 'Submitted / In Review', color: 'bg-info' },
+                    { key: 'ASSESSMENT', label: 'Technical Assessment', color: 'bg-primary' },
                     { key: 'INTERVIEW', label: 'Interview Scheduled', color: 'bg-emerald-500' },
-                    { key: 'OFFER', label: 'Formal Offer', color: 'bg-purple-500' },
+                    { key: 'OFFER', label: 'Formal Offer', color: 'bg-primary' },
                     { key: 'REJECTED', label: 'Declined / Archived', color: 'bg-rose-500' },
                   ].map((stage) => {
                     const count = summary?.activeFunnel?.[stage.key] || 0;
@@ -364,9 +327,9 @@ export default function CareerIntelligencePage() {
                           variant="outline"
                           className={
                             rec.category === 'SKILL'
-                              ? 'border-purple-500/30 text-purple-400 bg-purple-500/10'
+                              ? 'border-primary/25 text-primary bg-primary/10'
                               : rec.category === 'RESUME'
-                              ? 'border-blue-500/30 text-blue-400 bg-blue-500/10'
+                              ? 'border-info/25 text-info bg-info/10'
                               : rec.category === 'STRATEGY'
                               ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'
                               : 'border-amber-500/30 text-amber-400 bg-amber-500/10'
@@ -473,9 +436,9 @@ export default function CareerIntelligencePage() {
                                 evt.outcomeType === 'InterviewReceived'
                                   ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'
                                   : evt.outcomeType === 'OfferReceived'
-                                  ? 'border-purple-500/30 text-purple-400 bg-purple-500/10'
+                                  ? 'border-primary/25 text-primary bg-primary/10'
                                   : evt.outcomeType === 'AssessmentReceived'
-                                  ? 'border-blue-500/30 text-blue-400 bg-blue-500/10'
+                                  ? 'border-info/25 text-info bg-info/10'
                                   : evt.outcomeType === 'Rejected'
                                   ? 'border-rose-500/30 text-rose-400 bg-rose-500/10'
                                   : 'border-slate-500/30 text-slate-400 bg-slate-500/10'
@@ -547,7 +510,7 @@ export default function CareerIntelligencePage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Offers Extended:</span>
-                        <span className="font-semibold text-purple-400">{r.offersReceived}</span>
+                        <span className="font-semibold text-primary">{r.offersReceived}</span>
                       </div>
                     </CardContent>
                   </Card>
@@ -561,8 +524,8 @@ export default function CareerIntelligencePage() {
       {/* TAB 4: SKILL IMPACT MATRIX */}
       {activeTab === 'skills' && (
         <div className="space-y-6">
-          <div className="p-3.5 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-start gap-2.5 text-xs text-blue-300">
-            <Sparkles className="h-4 w-4 shrink-0 mt-0.5 text-blue-400" />
+          <div className="p-3.5 rounded-lg bg-info/10 border border-info/25 flex items-start gap-2.5 text-xs text-blue-300">
+            <Sparkles className="h-4 w-4 shrink-0 mt-0.5 text-info" />
             <p>
               <strong>Descriptive Analytics Notice:</strong> Competency influence scores reflect empirical
               correlations observed strictly within your submitted application history. These metrics do not
@@ -602,7 +565,7 @@ export default function CareerIntelligencePage() {
                         <tr key={s.id} className="hover:bg-muted/20">
                           <td className="py-2.5 px-3 font-semibold">{s.skillName}</td>
                           <td className="py-2.5 px-3 text-emerald-400 font-bold">{s.interviewsInfluenced}</td>
-                          <td className="py-2.5 px-3 text-purple-400 font-bold">{s.offersInfluenced}</td>
+                          <td className="py-2.5 px-3 text-primary font-bold">{s.offersInfluenced}</td>
                           <td className="py-2.5 px-3 font-mono">{s.averageMatchScore.toFixed(1)}%</td>
                           <td className="py-2.5 px-3 font-mono">
                             <span
@@ -624,9 +587,9 @@ export default function CareerIntelligencePage() {
                                 s.recommendationWeight === 'CRITICAL'
                                   ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
                                   : s.recommendationWeight === 'HIGH'
-                                  ? 'border-purple-500/40 text-purple-400 bg-purple-500/10'
+                                  ? 'border-primary/30 text-primary bg-primary/10'
                                   : s.recommendationWeight === 'MODERATE'
-                                  ? 'border-blue-500/40 text-blue-400 bg-blue-500/10'
+                                  ? 'border-blue-500/40 text-info bg-info/10'
                                   : 'border-slate-500/40 text-slate-400'
                               }
                             >

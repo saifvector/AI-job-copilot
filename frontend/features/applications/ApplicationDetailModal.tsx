@@ -39,12 +39,12 @@ interface ApplicationDetailModalProps {
 }
 
 const STATUSES: { value: ApplicationStatus; label: string; color: string }[] = [
-  { value: 'SAVED', label: 'Saved', color: 'bg-amber-500/10 text-amber-500 border-amber-500/30' },
-  { value: 'APPLIED', label: 'Applied', color: 'bg-blue-500/10 text-blue-500 border-blue-500/30' },
-  { value: 'ASSESSMENT', label: 'Assessment', color: 'bg-purple-500/10 text-purple-500 border-purple-500/30' },
-  { value: 'INTERVIEW', label: 'Interview', color: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/30' },
-  { value: 'OFFER', label: 'Offer Received', color: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' },
-  { value: 'REJECTED', label: 'Rejected', color: 'bg-rose-500/10 text-rose-500 border-rose-500/30' },
+  { value: 'SAVED', label: 'Saved', color: 'bg-warning/10 text-warning border-warning/30' },
+  { value: 'APPLIED', label: 'Applied', color: 'bg-info/10 text-info border-info/25' },
+  { value: 'ASSESSMENT', label: 'Assessment', color: 'bg-primary/10 text-primary border-primary/25' },
+  { value: 'INTERVIEW', label: 'Interview', color: 'bg-info/10 text-info border-info/30' },
+  { value: 'OFFER', label: 'Offer Received', color: 'bg-success/10 text-success border-success/25' },
+  { value: 'REJECTED', label: 'Rejected', color: 'bg-destructive/10 text-destructive border-destructive/30' },
   { value: 'WITHDRAWN', label: 'Withdrawn', color: 'bg-zinc-500/10 text-zinc-500 border-zinc-500/30' },
 ];
 
@@ -274,7 +274,7 @@ export function ApplicationDetailModal({
                             {typeStr}
                           </Badge>
                           {isFuture ? (
-                            <span className="text-[10px] text-blue-500 font-semibold px-2 py-0.5 rounded bg-blue-500/10">
+                            <span className="text-[10px] text-info font-semibold px-2 py-0.5 rounded bg-info/10">
                               Upcoming
                             </span>
                           ) : (
@@ -330,7 +330,7 @@ export function ApplicationDetailModal({
                   Candidate Private Notes & Strategy
                 </label>
                 {notesSaved && (
-                  <span className="text-[11px] text-emerald-500 font-medium flex items-center gap-1">
+                  <span className="text-[11px] text-success font-medium flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
                     Saved!
                   </span>
@@ -340,7 +340,7 @@ export function ApplicationDetailModal({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={8}
-                placeholder="Log internal recruiter notes, interview feedback, compensation discussion, questions to ask, or preparation strategy..."
+                placeholder="Log internal recruiter notes, interview feedback, compensation discussion, questions to ask, or preparation strategy…"
                 className="w-full text-xs font-mono rounded-lg border border-border/60 bg-background p-3 text-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary placeholder:text-muted-foreground/60 resize-none leading-relaxed"
               />
             </div>
@@ -353,7 +353,7 @@ export function ApplicationDetailModal({
                 className="text-xs gap-1.5"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>{savingNotes ? 'Saving...' : 'Save Notes'}</span>
+                <span>{savingNotes ? 'Saving…' : 'Save Notes'}</span>
               </Button>
             </div>
           </div>
@@ -363,7 +363,7 @@ export function ApplicationDetailModal({
         <div className="flex items-center justify-between pt-3 border-t border-border/50 text-xs">
           {confirmDelete ? (
             <div className="flex items-center gap-2">
-              <span className="text-rose-500 font-semibold">Delete application permanently?</span>
+              <span className="text-destructive font-semibold">Delete application permanently?</span>
               <Button
                 size="sm"
                 variant="destructive"
@@ -389,7 +389,7 @@ export function ApplicationDetailModal({
               size="sm"
               variant="ghost"
               onClick={() => setConfirmDelete(true)}
-              className="h-7 text-xs text-muted-foreground hover:text-rose-500 gap-1 px-2"
+              className="h-7 text-xs text-muted-foreground hover:text-destructive gap-1 px-2"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete Application</span>

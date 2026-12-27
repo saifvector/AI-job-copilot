@@ -50,7 +50,7 @@ export function TopMatchesShowcase({ matches }: TopMatchesShowcaseProps) {
           return (
             <Card
               key={match.id}
-              className="relative overflow-hidden border-border/80 bg-gradient-to-b from-card/80 to-card/40 hover:border-primary/50 transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer group"
+              className="relative overflow-hidden border-border/80 bg-gradient-to-b from-card/80 to-card/40 hover:border-primary/50 transition-[color,background-color,border-color,opacity,transform] duration-300 shadow-sm hover:shadow-md cursor-pointer group"
               onClick={() => selectResult(match)}
             >
               {/* Rank ribbon badge */}
@@ -85,7 +85,7 @@ export function TopMatchesShowcase({ matches }: TopMatchesShowcaseProps) {
                     <>
                       <span>•</span>
                       <span className="inline-flex items-center gap-0.5 font-medium text-foreground">
-                        <DollarSign className="h-3 w-3 text-emerald-500" />
+                        <DollarSign className="h-3 w-3 text-success" />
                         {salaryText}
                       </span>
                     </>
@@ -99,7 +99,7 @@ export function TopMatchesShowcase({ matches }: TopMatchesShowcaseProps) {
                 {/* Key match strength excerpt */}
                 {match.strengths && match.strengths.length > 0 && (
                   <div className="rounded-md bg-muted/30 border border-border/40 p-2 text-[11px] text-muted-foreground line-clamp-2">
-                    <span className="font-semibold text-emerald-400 mr-1 inline-flex items-center gap-0.5">
+                    <span className="font-semibold text-success mr-1 inline-flex items-center gap-0.5">
                       <CheckCircle2 className="h-3 w-3 inline" /> Strength:
                     </span>
                     {match.strengths[0]}

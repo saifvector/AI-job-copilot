@@ -141,7 +141,7 @@ export function GenerateQuestionsModal({
           <Textarea
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Paste specific JD requirements or leave blank to infer from resume..."
+            placeholder="Paste specific JD requirements or leave blank to infer from resume…"
             className="min-h-[80px] text-xs resize-y"
           />
         </div>

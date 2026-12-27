@@ -33,33 +33,33 @@ export function QuestionCard({ question, onPractice }: QuestionCardProps) {
       case 'Technical':
         return {
           icon: Code2,
-          color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
+          color: 'bg-primary/10 text-primary border-primary/30',
         };
       case 'Behavioral':
         return {
           icon: Users2,
-          color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30',
+          color: 'bg-info/10 text-info border-info/30',
         };
       case 'System Design':
         return {
           icon: Cpu,
-          color: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+          color: 'bg-warning/10 text-warning border-warning/30',
         };
       case 'Project-Based':
         return {
           icon: Layers,
-          color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+          color: 'bg-success/10 text-success border-success/25',
         };
       case 'Resume-Based':
         return {
           icon: FileCheck,
-          color: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+          color: 'bg-primary/10 text-primary border-primary/25',
         };
       case 'HR':
       default:
         return {
           icon: Brain,
-          color: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
+          color: 'bg-info/10 text-info border-info/25',
         };
     }
   };
@@ -67,12 +67,12 @@ export function QuestionCard({ question, onPractice }: QuestionCardProps) {
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty.toLowerCase()) {
       case 'hard':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/30';
+        return 'bg-destructive/10 text-destructive border-destructive/30';
       case 'medium':
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+        return 'bg-warning/10 text-warning border-warning/30';
       case 'easy':
       default:
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+        return 'bg-success/10 text-success border-success/25';
     }
   };
 
@@ -80,7 +80,7 @@ export function QuestionCard({ question, onPractice }: QuestionCardProps) {
   const CatIcon = catConfig.icon;
 
   return (
-    <Card className="p-4 border-border/50 bg-card/60 backdrop-blur-sm hover:border-border transition-all flex flex-col justify-between group">
+    <Card className="p-4 border-border/50 bg-card/60 backdrop-blur-sm hover:border-border transition-[color,background-color,border-color,opacity,transform] flex flex-col justify-between group">
       <div>
         {/* Header with badges */}
         <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
@@ -104,7 +104,7 @@ export function QuestionCard({ question, onPractice }: QuestionCardProps) {
 
           {/* Completion / Score status */}
           {question.isCompleted ? (
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/30">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-success bg-success/10 px-2 py-0.5 rounded-full border border-success/25">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{question.score !== undefined ? `${question.score}%` : 'Done'}</span>
             </div>

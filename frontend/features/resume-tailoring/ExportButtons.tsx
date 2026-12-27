@@ -54,7 +54,7 @@ export const ExportButtons: React.FC<ExportButtonsProps> = ({
         {exporting && activeFormat === 'docx' ? (
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
         ) : (
-          <FileText className="w-3.5 h-3.5 text-blue-500" />
+          <FileText className="w-3.5 h-3.5 text-info" />
         )}
         Download DOCX
       </Button>
@@ -70,7 +70,7 @@ export const ExportButtons: React.FC<ExportButtonsProps> = ({
         {exporting && activeFormat === 'markdown' ? (
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
         ) : (
-          <FileCode className="w-3.5 h-3.5 text-emerald-500" />
+          <FileCode className="w-3.5 h-3.5 text-success" />
         )}
         Download Markdown
       </Button>

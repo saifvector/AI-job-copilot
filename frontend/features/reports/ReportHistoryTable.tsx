@@ -49,28 +49,28 @@ export function ReportHistoryTable({
     switch (fmt) {
       case 'PDF':
         return (
-          <Badge variant="outline" className="text-[10px] bg-rose-500/10 text-rose-500 border-rose-500/30 gap-1">
+          <Badge variant="outline" className="text-[10px] bg-destructive/10 text-destructive border-destructive/30 gap-1">
             <FileText className="w-3 h-3" />
             <span>PDF</span>
           </Badge>
         );
       case 'XLSX':
         return (
-          <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-500 border-emerald-500/30 gap-1">
+          <Badge variant="outline" className="text-[10px] bg-success/10 text-success border-success/25 gap-1">
             <FileSpreadsheet className="w-3 h-3" />
             <span>XLSX</span>
           </Badge>
         );
       case 'CSV':
         return (
-          <Badge variant="outline" className="text-[10px] bg-blue-500/10 text-blue-500 border-blue-500/30 gap-1">
+          <Badge variant="outline" className="text-[10px] bg-info/10 text-info border-info/25 gap-1">
             <FileSpreadsheet className="w-3 h-3" />
             <span>CSV</span>
           </Badge>
         );
       case 'JSON':
         return (
-          <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-500 border-amber-500/30 gap-1">
+          <Badge variant="outline" className="text-[10px] bg-warning/10 text-warning border-warning/30 gap-1">
             <FileCode className="w-3 h-3" />
             <span>JSON</span>
           </Badge>
@@ -107,7 +107,7 @@ export function ReportHistoryTable({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search generated reports..."
+            placeholder="Search generated reports…"
             className="pl-9 text-xs h-9"
           />
         </div>
@@ -266,7 +266,7 @@ export function ReportHistoryTable({
                           variant="ghost"
                           size="sm"
                           onClick={() => onDelete(report.id)}
-                          className="h-7 w-7 p-0 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10"
+                          className="h-7 w-7 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
                           title="Delete Report"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

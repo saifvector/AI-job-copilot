@@ -19,18 +19,24 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        'flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border/60 pb-6 mb-8',
+        'flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5 mb-7',
         className
       )}
     >
-      <div className="space-y-1">
-        <div className="flex items-center space-x-3">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">{title}</h1>
+      <div className="space-y-1.5 min-w-0">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] leading-tight text-foreground">
+            {title}
+          </h1>
           {badge}
         </div>
-        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+        {description && (
+          <p className="text-[13.5px] leading-relaxed text-muted-foreground max-w-[65ch]">
+            {description}
+          </p>
+        )}
       </div>
-      {action && <div className="flex items-center space-x-3">{action}</div>}
+      {action && <div className="flex flex-wrap items-center gap-2 shrink-0">{action}</div>}
     </div>
   );
 }

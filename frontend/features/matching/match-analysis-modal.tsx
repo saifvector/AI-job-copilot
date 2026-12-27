@@ -80,7 +80,7 @@ export function MatchAnalysisModal({
               {salaryText && (
                 <>
                   <span>•</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-400">
+                  <span className="inline-flex items-center gap-1 font-semibold text-success">
                     <DollarSign className="h-3.5 w-3.5" />
                     {salaryText}
                   </span>
@@ -98,7 +98,7 @@ export function MatchAnalysisModal({
               className="h-9 px-3 text-xs border-primary/30 text-primary hover:bg-primary/10"
             >
               <Sparkles className={`h-3.5 w-3.5 mr-1.5 ${isEnriching ? 'animate-spin' : ''}`} />
-              {isEnriching ? 'Analyzing...' : 'Enrich with Gemini'}
+              {isEnriching ? 'Analyzing…' : 'Enrich with Gemini'}
             </Button>
             <a
               href={job.applyUrl}
@@ -163,16 +163,16 @@ export function MatchAnalysisModal({
         {/* Gap Analysis Tabs / Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Why Recommended: Strengths */}
-          <div className="space-y-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-            <div className="flex items-center gap-2 text-emerald-400 font-semibold text-xs tracking-wide uppercase">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+          <div className="space-y-3 rounded-xl border border-success/20 bg-success/5 p-4">
+            <div className="flex items-center gap-2 text-success font-semibold text-xs tracking-wide uppercase">
+              <CheckCircle2 className="h-4 w-4 text-success" />
               Candidate Strengths
             </div>
             <ul className="space-y-2">
               {match.strengths && match.strengths.length > 0 ? (
                 match.strengths.map((str, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-xs text-foreground/90 leading-relaxed">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-success/100 mt-1.5 shrink-0" />
                     <span>{str}</span>
                   </li>
                 ))
@@ -183,9 +183,9 @@ export function MatchAnalysisModal({
           </div>
 
           {/* Missing Skills */}
-          <div className="space-y-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
-            <div className="flex items-center gap-2 text-amber-400 font-semibold text-xs tracking-wide uppercase">
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
+          <div className="space-y-3 rounded-xl border border-warning/25 bg-warning/5 p-4">
+            <div className="flex items-center gap-2 text-warning font-semibold text-xs tracking-wide uppercase">
+              <AlertTriangle className="h-4 w-4 text-warning" />
               Missing Job Requirements ({match.missingSkills.length})
             </div>
             {match.missingSkills && match.missingSkills.length > 0 ? (
@@ -193,14 +193,14 @@ export function MatchAnalysisModal({
                 {match.missingSkills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center text-xs px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/25 font-medium"
+                    className="inline-flex items-center text-xs px-2.5 py-1 rounded-md bg-warning/10 text-amber-300 border border-amber-500/25 font-medium"
                   >
                     {skill}
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-emerald-400 font-medium">
+              <p className="text-xs text-success font-medium">
                 All identified technical skills are satisfied by your profile!
               </p>
             )}
@@ -208,9 +208,9 @@ export function MatchAnalysisModal({
         </div>
 
         {/* Improvement Recommendations */}
-        <div className="space-y-3 rounded-xl border border-blue-500/20 bg-blue-500/5 p-4">
-          <div className="flex items-center gap-2 text-blue-400 font-semibold text-xs tracking-wide uppercase">
-            <Lightbulb className="h-4 w-4 text-blue-500" />
+        <div className="space-y-3 rounded-xl border border-info/25 bg-info/5 p-4">
+          <div className="flex items-center gap-2 text-info font-semibold text-xs tracking-wide uppercase">
+            <Lightbulb className="h-4 w-4 text-info" />
             AI Improvement Recommendations
           </div>
           <div className="grid grid-cols-1 gap-2.5">
@@ -220,7 +220,7 @@ export function MatchAnalysisModal({
                   key={idx}
                   className="rounded-lg bg-card/60 border border-border/50 p-3 text-xs text-foreground flex items-start gap-2.5"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/15 text-blue-400 font-mono text-[10px] font-bold shrink-0 mt-0.5">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-info/15 text-info font-mono text-[10px] font-bold shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
                   <span className="leading-relaxed">{rec}</span>

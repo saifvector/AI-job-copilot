@@ -9,15 +9,14 @@ import {
   Play,
   Pause,
   CheckCircle2,
-  AlertCircle,
   Award,
   Sparkles,
   ChevronRight,
   RotateCcw,
   Loader2,
-  BookOpen,
 } from 'lucide-react';
 import { useInterviewStore } from '@/store';
+import { AppShell } from '@/components/layout/app-shell';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +31,6 @@ export default function MockInterviewPage() {
     questions,
     fetchQuestions,
     submitMockInterview,
-    loading,
   } = useInterviewStore();
 
   const [step, setStep] = useState<MockStep>('setup');
@@ -182,7 +180,8 @@ export default function MockInterviewPage() {
     : 0;
 
   return (
-    <div className="container mx-auto p-4 md:p-6 max-w-4xl space-y-6">
+    <AppShell>
+    <div className="max-w-4xl space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border/60 pb-4">
         <div>
@@ -416,7 +415,7 @@ export default function MockInterviewPage() {
                     Question-by-Question Breakdown
                   </h4>
                   <div className="grid grid-cols-1 gap-2.5">
-                    {completedSession.feedback.questionBreakdown.map((item: any, idx: number) => (
+                    {completedSession.feedback.questionBreakdown.map((item: { question?: string; score?: number; strengths?: string[]; improvements?: string[] }, idx: number) => (
                       <Card key={idx} className="p-3 border-border/50 bg-muted/20 text-xs space-y-1.5">
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-foreground">{item.question}</span>
@@ -460,5 +459,6 @@ export default function MockInterviewPage() {
         </Card>
       )}
     </div>
+    </AppShell>
   );
 }

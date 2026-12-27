@@ -18,7 +18,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ summary }) => {
   };
 
   return (
-    <Card className="border border-border/80 bg-card/60 backdrop-blur-md shadow-sm transition-all hover:border-border">
+    <Card className="border border-border/80 bg-card/60  shadow-sm transition-[color,background-color,border-color,opacity,transform] hover:border-border">
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -43,7 +43,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ summary }) => {
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                <Check className="h-3.5 w-3.5 text-success" />
                 <span>Copied</span>
               </>
             ) : (
@@ -58,7 +58,7 @@ export const SummarySection: React.FC<SummarySectionProps> = ({ summary }) => {
 
       <CardContent>
         {summary ? (
-          <blockquote className="rounded-lg border-l-4 border-primary/50 bg-primary/5 p-4 text-sm md:text-base leading-relaxed text-foreground italic">
+          <blockquote className="rounded-md border border-border bg-surface-subtle/40 p-5 text-sm md:text-[15px] leading-relaxed text-foreground">
             &ldquo;{summary}&rdquo;
           </blockquote>
         ) : (

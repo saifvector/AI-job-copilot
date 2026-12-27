@@ -68,7 +68,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
           <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
           <Input
             type="text"
-            placeholder="Search opportunities by title or company..."
+            placeholder="Search opportunities by title or company…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 h-10 text-xs"
@@ -84,7 +84,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                 <div
                   key={job.id}
                   onClick={() => setSelectedJob(job)}
-                  className={`p-2.5 rounded-lg border text-xs cursor-pointer transition-all ${
+                  className={`p-2.5 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,opacity,transform] ${
                     isSelected
                       ? 'border-primary bg-primary/5 shadow-xs font-medium'
                       : 'border-border/50 hover:border-border hover:bg-muted/30'
@@ -122,7 +122,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
             <div className="flex items-center justify-between">
               <span className="font-semibold text-foreground text-sm">{selectedJob.title}</span>
               {selectedJob.salaryMin && (
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
+                <span className="text-success dark:text-success font-semibold flex items-center gap-0.5">
                   <DollarSign className="w-3 h-3" />
                   ${selectedJob.salaryMin.toLocaleString()}
                   {selectedJob.salaryMax ? ` – $${selectedJob.salaryMax.toLocaleString()}` : '+'}
@@ -151,7 +151,7 @@ export const JobSelector: React.FC<JobSelectorProps> = ({
                   key={key}
                   type="button"
                   onClick={() => setTargetVersion(key as any)}
-                  className={`p-2 rounded-lg border text-xs text-center transition-all ${
+                  className={`p-2 rounded-lg border text-xs text-center transition-[color,background-color,border-color,opacity,transform] ${
                     targetVersion === key
                       ? 'border-primary bg-primary/10 text-primary font-semibold'
                       : 'border-border/60 hover:bg-muted/30 text-muted-foreground'

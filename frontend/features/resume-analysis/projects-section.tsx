@@ -10,10 +10,10 @@ interface ProjectsSectionProps {
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ projects }) => {
   return (
-    <Card className="border border-border/80 bg-card/60 backdrop-blur-md shadow-sm transition-all hover:border-border">
+    <Card className="border border-border/80 bg-card/60  shadow-sm transition-[color,background-color,border-color,opacity,transform] hover:border-border">
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-500">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-info/10 text-info">
             <FolderGit2 className="h-4 w-4" />
           </div>
           <div>
@@ -40,7 +40,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ projects }) =>
             {projects.map((project, idx) => (
               <div
                 key={project.id || `${project.title}-${idx}`}
-                className="flex flex-col justify-between p-4 rounded-xl border border-border/60 bg-muted/20 hover:border-border transition-all"
+                className="flex flex-col justify-between p-4 rounded-xl border border-border/60 bg-muted/20 hover:border-border transition-[color,background-color,border-color,opacity,transform]"
               >
                 <div className="space-y-2">
                   <h4 className="text-base font-semibold text-foreground tracking-tight">

@@ -52,8 +52,9 @@ export function TabsList({
 }) {
   return (
     <div
+      role="tablist"
       className={cn(
-        'inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground',
+        'inline-flex h-9 items-center gap-0.5 rounded-md border border-border bg-surface-subtle p-0.5 text-muted-foreground overflow-x-auto max-w-full scrollbar-none',
         className
       )}
     >
@@ -79,12 +80,14 @@ export function TabsTrigger({
   return (
     <button
       type="button"
+      role="tab"
+      aria-selected={isSelected}
       onClick={() => ctx.onValueChange(value)}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-[5px] px-3 py-1 text-xs font-medium transition-[color,background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
         isSelected
-          ? 'bg-background text-foreground shadow-xs font-semibold'
-          : 'hover:bg-background/50 hover:text-foreground text-muted-foreground',
+          ? 'bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.4)]'
+          : 'text-muted-foreground hover:text-foreground',
         className
       )}
     >
@@ -107,5 +110,12 @@ export function TabsContent({
 
   if (ctx.value !== value) return null;
 
-  return <div className={cn('mt-2 focus-visible:outline-none', className)}>{children}</div>;
+  return (
+    <div
+      role="tabpanel"
+      className={cn('mt-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', className)}
+    >
+      {children}
+    </div>
+  );
 }

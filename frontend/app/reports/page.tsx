@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/common/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { useReportStore } from '@/store';
 import {
   ReportStatsHeader,
@@ -18,11 +18,10 @@ import {
   RefreshCw,
   AlertCircle,
   BarChart3,
-  Sparkles,
+  Target,
   Layers,
   CheckCircle2,
-  FileSpreadsheet,
-  DownloadCloud,
+  ArrowUpRight,
 } from 'lucide-react';
 import { ExportFormat, ReportGeneratePayload, ReportType } from '@/types';
 
@@ -32,47 +31,41 @@ const TEMPLATES: {
   description: string;
   format: ExportFormat;
   icon: React.ComponentType<{ className?: string }>;
-  color: string;
 }[] = [
   {
     type: 'APPLICATION_REPORT',
     title: 'Application Funnel',
-    description: 'Pipeline conversion rates, status trajectory, and monthly response velocity.',
+    description: 'Pipeline conversion and response velocity over time.',
     format: 'PDF',
     icon: BarChart3,
-    color: 'text-blue-500 bg-blue-500/10 border-blue-500/20',
   },
   {
     type: 'MATCH_REPORT',
     title: 'Job Match Analysis',
-    description: 'Algorithmic compatibility breakdown across top opportunities.',
+    description: 'Weighted compatibility breakdown across top roles.',
     format: 'PDF',
-    icon: Sparkles,
-    color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
+    icon: Target,
   },
   {
     type: 'SKILL_REPORT',
-    title: 'Skill Gap & Roadmap',
-    description: 'Employer demand frequencies with prioritized P1-P3 upskilling paths.',
+    title: 'Skill Gap Workbook',
+    description: 'Employer demand counts with prioritized gap list.',
     format: 'XLSX',
     icon: Layers,
-    color: 'text-purple-500 bg-purple-500/10 border-purple-500/20',
   },
   {
     type: 'CAREER_REPORT',
-    title: 'Career Readiness Index',
-    description: 'Holistic career benchmarking, structural strength, and market alignment.',
+    title: 'Career Readiness',
+    description: 'Overall readiness index and market positioning.',
     format: 'PDF',
     icon: CheckCircle2,
-    color: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
   },
   {
     type: 'RESUME_REPORT',
     title: 'ATS & Resume Audit',
-    description: 'ATS scores, keyword coverage density, and tailored versions history.',
+    description: 'ATS scoring, keyword coverage, and tailored versions.',
     format: 'CSV',
     icon: FileText,
-    color: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
   },
 ];
 
@@ -108,190 +101,141 @@ export default function ReportsPage() {
     setIsWizardOpen(true);
   };
 
-  const handleGenerate = async (payload: ReportGeneratePayload) => {
-    const report = await generateReport(payload);
-    if (report) {
-      setSuccessBanner(`Successfully generated "${report.title}" in ${report.format} format.`);
-      setTimeout(() => setSuccessBanner(null), 5000);
-      return report;
-    }
-    return null;
-  };
-
-  const handleSelectReport = async (id: string) => {
-    const report = await selectReportById(id);
-    if (report) {
-      setIsPreviewOpen(true);
-    }
-  };
-
-  const handleDownload = async (id: string, fileName?: string) => {
-    await downloadReport(id, fileName);
-  };
-
-  const handleDelete = async (id: string) => {
-    const success = await deleteReport(id);
-    if (success) {
-      if (selectedReport?.id === id) {
-        setIsPreviewOpen(false);
-        clearSelected();
-      }
-    }
-    return success;
-  };
-
-  const handleRefresh = () => {
-    fetchReports();
-  };
-
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl space-y-6">
-      {/* Page Header */}
+    <AppShell>
       <PageHeader
-        title="Reporting & Export Center"
-        description="Generate professional PDF reports, multi-sheet Excel workbooks (XLSX), CSV data feeds, and JSON archives of your career telemetry."
-        badge={
-          <Badge
-            variant="outline"
-            className="border-primary/40 bg-primary/10 text-primary font-medium"
-          >
-            <DownloadCloud className="w-3.5 h-3.5 mr-1 text-primary" />
-            Phase 9: Export Engine
-          </Badge>
-        }
+        title="Reports & Exports"
+        description="Generate structured PDF briefs, Excel workbooks, CSV feeds, and JSON archives from your live data."
         action={
-          <div className="flex items-center gap-2">
+          <>
             <Button
               variant="outline"
               size="sm"
-              onClick={handleRefresh}
+              onClick={() => fetchReports()}
               disabled={loading}
-              className="text-xs h-8 gap-1.5"
+              leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span>Refresh</span>
+              Refresh
             </Button>
             <Button
               size="sm"
               onClick={() => handleOpenWizard()}
-              className="text-xs h-8 gap-1.5 shadow-sm bg-primary hover:bg-primary/90 text-primary-foreground"
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Generate Report</span>
+              Generate Report
             </Button>
-          </div>
+          </>
         }
       />
 
-      {/* Success Notification */}
-      {successBanner && (
-        <div className="flex items-center justify-between p-3.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-sm animate-fade-in">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-400 flex-shrink-0" />
-            <span>{successBanner}</span>
-          </div>
-          <button
-            onClick={() => setSuccessBanner(null)}
-            className="text-xs underline hover:opacity-80"
+      <div className="space-y-6">
+        {successBanner && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-between gap-3 rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-[13px] text-success"
           >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Error Alert */}
-      {error && (
-        <div className="flex items-center justify-between p-3.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-sm animate-fade-in">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-rose-400 flex-shrink-0" />
-            <span>{error}</span>
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{successBanner}</span>
+            </span>
+            <button type="button" onClick={() => setSuccessBanner(null)} className="text-xs underline cursor-pointer">
+              Dismiss
+            </button>
           </div>
-          <button
-            onClick={clearError}
-            className="text-xs underline hover:opacity-80"
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13px] text-destructive"
           >
-            Dismiss
-          </button>
-        </div>
-      )}
+            <span className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </span>
+            <button type="button" onClick={clearError} className="text-xs underline cursor-pointer">
+              Dismiss
+            </button>
+          </div>
+        )}
 
-      {/* Analytics & Stats Bar */}
-      <ReportStatsHeader stats={stats} />
+        <ReportStatsHeader stats={stats} />
 
-      {/* Quick Generation Templates Section */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold tracking-tight text-foreground flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" />
-            <span>Quick Report Blueprints</span>
-          </h3>
-          <span className="text-xs text-muted-foreground">
-            Click to launch pre-configured generator
-          </span>
-        </div>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[13px] font-medium text-muted-foreground">Report templates</h2>
+            <span className="text-xs text-muted-foreground">Click any template to configure</span>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {TEMPLATES.map((tmpl) => {
-            const Icon = tmpl.icon;
-            return (
-              <Card
-                key={tmpl.type}
-                onClick={() => handleOpenWizard(tmpl.type)}
-                className="p-3.5 rounded-xl border border-border/60 hover:border-primary/50 bg-card hover:bg-muted/30 transition-all cursor-pointer group flex flex-col justify-between"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div
-                      className={`p-2 rounded-lg border ${tmpl.color} flex items-center justify-center`}
-                    >
-                      <Icon className="h-4 w-4" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border border-border rounded-lg bg-card divide-y sm:divide-y-0 sm:divide-x divide-border overflow-hidden">
+            {TEMPLATES.map((tmpl) => {
+              const Icon = tmpl.icon;
+              return (
+                <button
+                  key={tmpl.type}
+                  type="button"
+                  onClick={() => handleOpenWizard(tmpl.type)}
+                  className="group p-4 text-left flex flex-col justify-between gap-4 transition-colors hover:bg-surface-subtle/50 cursor-pointer"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                      <Badge variant="outline" className="font-mono text-[10px]">
+                        {tmpl.format}
+                      </Badge>
                     </div>
-                    <Badge variant="outline" className="text-[10px] font-mono uppercase">
-                      {tmpl.format}
-                    </Badge>
+                    <div>
+                      <div className="text-[13px] font-semibold text-foreground">{tmpl.title}</div>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        {tmpl.description}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                      {tmpl.title}
-                    </h4>
-                    <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5 leading-snug">
-                      {tmpl.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-3 pt-2 border-t border-border/40 flex items-center justify-between text-[11px] text-primary font-medium opacity-80 group-hover:opacity-100">
-                  <span>Generate Blueprint</span>
-                  <span className="group-hover:translate-x-0.5 transition-transform">→</span>
-                </div>
-              </Card>
-            );
-          })}
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                    <span>Configure</span>
+                    <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
+
+        <ReportHistoryTable
+          reports={reports}
+          loading={loading}
+          onPreview={(report) => {
+            selectReportById(report.id);
+            setIsPreviewOpen(true);
+          }}
+          onDownload={async (id, fileName) => await downloadReport(id, fileName)}
+          onDelete={async (id) => {
+            const success = await deleteReport(id);
+            if (success && selectedReport?.id === id) {
+              setIsPreviewOpen(false);
+              clearSelected();
+            }
+            return success;
+          }}
+        />
       </div>
 
-      {/* Report History & Archive Table */}
-      <ReportHistoryTable
-        reports={reports}
-        loading={loading}
-        onPreview={(report) => {
-          selectReportById(report.id);
-          setIsPreviewOpen(true);
-        }}
-        onDownload={handleDownload}
-        onDelete={handleDelete}
-      />
-
-      {/* Generation Wizard Modal */}
       <ReportWizardModal
         isOpen={isWizardOpen}
         onClose={() => setIsWizardOpen(false)}
-        onGenerate={handleGenerate}
+        onGenerate={async (payload: ReportGeneratePayload) => {
+          const report = await generateReport(payload);
+          if (report) {
+            setSuccessBanner(`Generated “${report.title}” (${report.format}).`);
+            setTimeout(() => setSuccessBanner(null), 5000);
+          }
+          return report;
+        }}
         generating={generating}
         initialType={initialType}
       />
 
-      {/* Report Preview & Telemetry Modal */}
       <ReportPreviewModal
         report={selectedReport}
         isOpen={isPreviewOpen}
@@ -299,10 +243,17 @@ export default function ReportsPage() {
           setIsPreviewOpen(false);
           clearSelected();
         }}
-        onDownload={handleDownload}
-        onDelete={handleDelete}
+        onDownload={async (id, fileName) => await downloadReport(id, fileName)}
+        onDelete={async (id) => {
+          const ok = await deleteReport(id);
+          if (ok && selectedReport?.id === id) {
+            setIsPreviewOpen(false);
+            clearSelected();
+          }
+          return ok;
+        }}
         isDownloading={downloading}
       />
-    </div>
+    </AppShell>
   );
 }

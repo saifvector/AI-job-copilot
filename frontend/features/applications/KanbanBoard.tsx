@@ -30,48 +30,48 @@ const COLUMNS: KanbanColumnConfig[] = [
     status: 'SAVED',
     label: 'Saved',
     icon: Bookmark,
-    color: 'text-amber-500',
-    badgeBg: 'bg-amber-500/10 text-amber-500',
+    color: 'text-warning',
+    badgeBg: 'bg-warning/10 text-warning',
     headerBorder: 'border-t-amber-500',
   },
   {
     status: 'APPLIED',
     label: 'Applied',
     icon: Send,
-    color: 'text-blue-500',
-    badgeBg: 'bg-blue-500/10 text-blue-500',
+    color: 'text-info',
+    badgeBg: 'bg-info/10 text-info',
     headerBorder: 'border-t-blue-500',
   },
   {
     status: 'ASSESSMENT',
     label: 'Assessment',
     icon: ClipboardCheck,
-    color: 'text-purple-500',
-    badgeBg: 'bg-purple-500/10 text-purple-500',
+    color: 'text-primary',
+    badgeBg: 'bg-primary/10 text-primary',
     headerBorder: 'border-t-purple-500',
   },
   {
     status: 'INTERVIEW',
     label: 'Interview',
     icon: Calendar,
-    color: 'text-indigo-500',
-    badgeBg: 'bg-indigo-500/10 text-indigo-500',
+    color: 'text-info',
+    badgeBg: 'bg-info/10 text-info',
     headerBorder: 'border-t-indigo-500',
   },
   {
     status: 'OFFER',
     label: 'Offer',
     icon: Award,
-    color: 'text-emerald-500',
-    badgeBg: 'bg-emerald-500/10 text-emerald-500',
+    color: 'text-success',
+    badgeBg: 'bg-success/10 text-success',
     headerBorder: 'border-t-emerald-500',
   },
   {
     status: 'REJECTED',
     label: 'Rejected',
     icon: XCircle,
-    color: 'text-rose-500',
-    badgeBg: 'bg-rose-500/10 text-rose-500',
+    color: 'text-destructive',
+    badgeBg: 'bg-destructive/10 text-destructive',
     headerBorder: 'border-t-rose-500',
   },
 ];
@@ -206,11 +206,11 @@ export function KanbanBoard({
                 onDragOver={(e) => handleDragOver(e, col.status)}
                 onDragLeave={handleDragLeave}
                 onDrop={(e) => handleDrop(e, col.status)}
-                className={`flex-1 min-w-[220px] max-w-[260px] flex flex-col rounded-xl border border-t-2 ${col.headerBorder} ${
+                className={`flex-1 min-w-[220px] max-w-[260px] flex flex-col rounded-lg border ${
                   isDragOver
                     ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                    : 'border-border/60 bg-muted/20'
-                } transition-all duration-150`}
+                    : 'border-border bg-surface-subtle/35'
+                } transition-[color,background-color,border-color,opacity,transform] duration-150`}
               >
                 {/* Column Header */}
                 <div className="p-3 border-b border-border/40 flex items-center justify-between">

@@ -36,29 +36,29 @@ const COLUMNS: {
   {
     status: 'Requested',
     title: 'Requested',
-    badgeColor: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
-    dotColor: 'bg-blue-500',
+    badgeColor: 'bg-info/10 text-info border-info/25',
+    dotColor: 'bg-info',
     emptyText: 'No referrals currently requested',
   },
   {
     status: 'Pending',
     title: 'Pending Review',
-    badgeColor: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-    dotColor: 'bg-amber-500',
+    badgeColor: 'bg-warning/10 text-warning border-warning/30',
+    dotColor: 'bg-warning/100',
     emptyText: 'No referrals awaiting recruiter action',
   },
   {
     status: 'Received',
     title: 'Received / Endorsed',
-    badgeColor: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-    dotColor: 'bg-emerald-500',
+    badgeColor: 'bg-success/10 text-success border-success/25',
+    dotColor: 'bg-success/100',
     emptyText: 'No referrals endorsed yet',
   },
   {
     status: 'Declined',
     title: 'Declined',
-    badgeColor: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-    dotColor: 'bg-rose-500',
+    badgeColor: 'bg-destructive/10 text-destructive border-destructive/30',
+    dotColor: 'bg-destructive/100',
     emptyText: 'No declined referrals',
   },
 ];
@@ -132,7 +132,7 @@ export function ReferralBoard({
                   return (
                     <Card
                       key={referral.id}
-                      className="p-3.5 rounded-lg border border-border/60 bg-muted/20 hover:border-primary/40 transition-all shadow-sm space-y-2.5 group"
+                      className="p-3.5 rounded-lg border border-border/60 bg-muted/20 hover:border-primary/40 transition-[color,background-color,border-color,opacity,transform] shadow-sm space-y-2.5 group"
                     >
                       <div className="flex items-start justify-between gap-1.5">
                         <div className="space-y-0.5">
@@ -149,7 +149,7 @@ export function ReferralBoard({
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDelete(referral.id, referral.role, referral.company)}
-                          className="h-6 w-6 p-0 text-muted-foreground hover:text-rose-500 opacity-60 group-hover:opacity-100"
+                          className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive opacity-60 group-hover:opacity-100"
                         >
                           <Trash2 className="h-3 w-3" />
                         </Button>
@@ -158,7 +158,7 @@ export function ReferralBoard({
                       {/* Recruiter attribution */}
                       {referral.recruiterName && (
                         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground bg-card/60 p-1.5 rounded border border-border/40">
-                          <User className="h-3 w-3 text-purple-400" />
+                          <User className="h-3 w-3 text-primary" />
                           <span className="truncate">Contact: <strong className="text-foreground">{referral.recruiterName}</strong></span>
                         </div>
                       )}
@@ -183,7 +183,7 @@ export function ReferralBoard({
                             <button
                               onClick={() => handleStatusChange(referral.id, 'Received')}
                               disabled={isUpdating}
-                              className="px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-medium transition-colors"
+                              className="px-1.5 py-0.5 rounded bg-success/10 hover:bg-success/100/20 text-success border border-success/25 text-[10px] font-medium transition-colors"
                               title="Mark as Received"
                             >
                               ✓ Received
@@ -194,7 +194,7 @@ export function ReferralBoard({
                             <button
                               onClick={() => handleStatusChange(referral.id, 'Pending')}
                               disabled={isUpdating}
-                              className="px-1.5 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-medium transition-colors"
+                              className="px-1.5 py-0.5 rounded bg-warning/10 hover:bg-warning/100/20 text-warning border border-warning/30 text-[10px] font-medium transition-colors"
                               title="Mark as Pending"
                             >
                               ⏳ Pending
@@ -205,7 +205,7 @@ export function ReferralBoard({
                             <button
                               onClick={() => handleStatusChange(referral.id, 'Declined')}
                               disabled={isUpdating}
-                              className="px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-medium transition-colors"
+                              className="px-1.5 py-0.5 rounded bg-destructive/10 hover:bg-destructive/100/20 text-destructive border border-destructive/30 text-[10px] font-medium transition-colors"
                               title="Mark as Declined"
                             >
                               ✕

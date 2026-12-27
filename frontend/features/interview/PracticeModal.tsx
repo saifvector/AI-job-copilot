@@ -123,10 +123,10 @@ export function PracticeModal({ question, isOpen, onClose }: PracticeModalProps)
   const wordCount = userAnswer.trim() ? userAnswer.trim().split(/\s+/).length : 0;
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-emerald-500';
-    if (score >= 65) return 'text-blue-500';
-    if (score >= 50) return 'text-amber-500';
-    return 'text-rose-500';
+    if (score >= 80) return 'text-success';
+    if (score >= 65) return 'text-info';
+    if (score >= 50) return 'text-warning';
+    return 'text-destructive';
   };
 
   return (
@@ -177,7 +177,7 @@ export function PracticeModal({ question, isOpen, onClose }: PracticeModalProps)
                 onClick={startTimer}
                 className="h-8 gap-1 text-xs"
               >
-                <Play className="w-3.5 h-3.5 text-emerald-500" />
+                <Play className="w-3.5 h-3.5 text-success" />
                 Start Timer
               </Button>
             ) : (
@@ -187,7 +187,7 @@ export function PracticeModal({ question, isOpen, onClose }: PracticeModalProps)
                 onClick={pauseTimer}
                 className="h-8 gap-1 text-xs"
               >
-                <Pause className="w-3.5 h-3.5 text-amber-500" />
+                <Pause className="w-3.5 h-3.5 text-warning" />
                 Pause
               </Button>
             )}
@@ -210,7 +210,7 @@ export function PracticeModal({ question, isOpen, onClose }: PracticeModalProps)
             <span>{wordCount} words</span>
           </div>
           <Textarea
-            placeholder="Structure your answer clearly. For behavioral questions, consider the STAR format (Situation, Task, Action, Result). For technical questions, explain trade-offs and complexity..."
+            placeholder="Structure your answer clearly. For behavioral questions, consider the STAR format (Situation, Task, Action, Result). For technical questions, explain trade-offs and complexity…"
             value={userAnswer}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setUserAnswer(e.target.value)}
             className="min-h-[140px] text-sm leading-relaxed resize-y bg-background/50 focus:bg-background"
@@ -282,7 +282,7 @@ export function PracticeModal({ question, isOpen, onClose }: PracticeModalProps)
             {/* Strengths */}
             {activeFeedback.strengths && activeFeedback.strengths.length > 0 && (
               <div className="space-y-1.5">
-                <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-success flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Strengths
                 </span>
                 <ul className="text-xs text-muted-foreground space-y-1 pl-5 list-disc">
@@ -296,7 +296,7 @@ export function PracticeModal({ question, isOpen, onClose }: PracticeModalProps)
             {/* Weaknesses */}
             {activeFeedback.weaknesses && activeFeedback.weaknesses.length > 0 && (
               <div className="space-y-1.5">
-                <span className="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-warning flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5" /> Gaps & Weaknesses
                 </span>
                 <ul className="text-xs text-muted-foreground space-y-1 pl-5 list-disc">

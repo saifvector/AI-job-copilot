@@ -29,21 +29,21 @@ export const ChecklistProgress: React.FC<ChecklistProgressProps> = ({
   const missingFields = checklist?.missingFields ?? [];
 
   const getScoreColor = (sc: number) => {
-    if (sc >= 80) return 'text-emerald-600 dark:text-emerald-400';
-    if (sc >= 50) return 'text-amber-500 dark:text-amber-400';
-    return 'text-rose-500 dark:text-rose-400';
+    if (sc >= 80) return 'text-success dark:text-success';
+    if (sc >= 50) return 'text-warning dark:text-warning';
+    return 'text-destructive dark:text-destructive';
   };
 
   return (
-    <Card className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm mb-6">
+    <Card className="border border-border bg-card shadow-sm mb-6">
       <CardHeader className="p-5 pb-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <CardTitle className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-info dark:text-info" />
               Application Readiness Checklist
             </CardTitle>
-            <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <CardDescription className="text-xs text-muted-foreground mt-1">
               Automated audit verifying document attachment, required questions, and profile integrity.
             </CardDescription>
           </div>
@@ -66,12 +66,12 @@ export const ChecklistProgress: React.FC<ChecklistProgressProps> = ({
       <CardContent className="p-5 pt-3 space-y-4">
         {/* Missing Fields Box */}
         {missingFields.length > 0 && (
-          <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50">
+          <div className="p-3.5 rounded-xl bg-warning/10/70 dark:bg-amber-950/30 border border-warning/25/80 dark:border-amber-900/50">
             <div className="flex items-center gap-2 mb-2 text-xs font-bold text-amber-800 dark:text-amber-300">
-              <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <AlertCircle className="w-4 h-4 text-warning dark:text-warning" />
               Missing Information Identified ({missingFields.length})
             </div>
-            <ul className="space-y-1 text-xs text-amber-700 dark:text-amber-400 pl-6 list-disc">
+            <ul className="space-y-1 text-xs text-warning dark:text-warning pl-6 list-disc">
               {missingFields.map((field, idx) => (
                 <li key={idx} className="font-medium">
                   {field}
@@ -88,22 +88,22 @@ export const ChecklistProgress: React.FC<ChecklistProgressProps> = ({
               key={idx}
               className={`p-3.5 rounded-xl border flex items-start gap-3 transition-colors ${
                 item.isCompleted
-                  ? 'border-emerald-200/60 dark:border-emerald-950/60 bg-emerald-50/30 dark:bg-emerald-950/10'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30'
+                  ? 'border-success/25/60 border-success/25/60 bg-success/5 dark:bg-emerald-950/10'
+                  : 'border-border bg-surface-subtle/40 bg-card/30'
               }`}
             >
               <div className="mt-0.5 shrink-0">
                 {item.isCompleted ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="w-5 h-5 text-success dark:text-success" />
                 ) : (
-                  <XCircle className="w-5 h-5 text-slate-400 dark:text-slate-600" />
+                  <XCircle className="w-5 h-5 text-muted-foreground/80 dark:text-muted-foreground" />
                 )}
               </div>
 
               <div className="flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-xs font-bold ${
-                    item.isCompleted ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'
+                    item.isCompleted ? 'text-foreground' : 'text-foreground/85 text-foreground/90'
                   }`}>
                     {item.label}
                   </span>
@@ -112,7 +112,7 @@ export const ChecklistProgress: React.FC<ChecklistProgressProps> = ({
                   </Badge>
                 </div>
                 {item.details && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                  <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
                     {item.details}
                   </p>
                 )}
@@ -126,7 +126,7 @@ export const ChecklistProgress: React.FC<ChecklistProgressProps> = ({
             <button
               type="button"
               onClick={() => onNavigateToStep(2)}
-              className="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline inline-flex items-center gap-1"
+              className="text-xs text-primary dark:text-info font-semibold hover:underline inline-flex items-center gap-1"
             >
               <span>Address missing items in Questions</span>
               <ArrowRight className="w-3.5 h-3.5" />

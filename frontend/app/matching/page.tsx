@@ -2,15 +2,13 @@
 
 import React, { useEffect } from 'react';
 import {
-  Sparkles,
-  Target,
-  RefreshCw,
   AlertCircle,
   ChevronLeft,
   ChevronRight,
-  TrendingUp,
-  Cpu,
+  RefreshCw,
 } from 'lucide-react';
+import { AppShell } from '@/components/layout/app-shell';
+import { PageHeader } from '@/components/common/page-header';
 import { useMatchingStore } from '@/store/matching-store';
 import {
   MatchFiltersBar,
@@ -21,7 +19,6 @@ import {
   MatchingEmptyState,
 } from '@/features/matching';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 
 export default function MatchingPage() {
   const {
@@ -54,137 +51,107 @@ export default function MatchingPage() {
   );
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Top Header & Analytics Summary */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-gradient-to-br from-blue-500/20 to-indigo-500/20 border border-blue-500/30 text-blue-400">
-              <Target className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                AI Job Match Engine
-                <Badge variant="outline" className="text-[10px] font-mono border-primary/30 text-primary">
-                  Phase 5
-                </Badge>
-              </h1>
-              <p className="text-xs text-muted-foreground">
-                5-dimensional algorithmic scoring & Gemini gap analysis comparing your profile against live jobs
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Global Action & Last Run Telemetry */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {lastRunResult && (
-            <div className="hidden lg:flex items-center gap-2 rounded-lg bg-card/60 border border-border/50 px-3 py-1.5 text-xs text-muted-foreground">
-              <Cpu className="h-3.5 w-3.5 text-emerald-400" />
-              <span>
-                Scored <strong className="text-foreground">{lastRunResult.totalEvaluated}</strong> jobs in{' '}
-                <strong className="text-foreground">{lastRunResult.durationMs}ms</strong>
+    <AppShell>
+      <PageHeader
+        title="AI Matches"
+        description="Weighted multi-factor scoring comparing your profile against indexed job listings."
+        action={
+          <>
+            {lastRunResult && (
+              <span className="hidden lg:inline text-xs text-muted-foreground tabular-nums mr-1">
+                Scored {lastRunResult.totalEvaluated} roles in {lastRunResult.durationMs}ms
               </span>
-            </div>
-          )}
+            )}
+            <Button
+              size="sm"
+              onClick={() => runMatching({ limit: 500 })}
+              disabled={runningMatch}
+              leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${runningMatch ? 'animate-spin' : ''}`} />}
+            >
+              {runningMatch ? 'Scoring…' : 'Run Matching'}
+            </Button>
+          </>
+        }
+      />
 
-          <Button
-            variant="default"
-            size="sm"
-            onClick={() => runMatching({ limit: 500 })}
-            disabled={runningMatch}
-            className="h-9 px-4 text-xs bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md font-medium"
+      <div className="space-y-6">
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13px] text-destructive"
           >
-            <Sparkles className={`mr-1.5 h-3.5 w-3.5 ${runningMatch ? 'animate-spin' : ''}`} />
-            {runningMatch ? 'Scoring Jobs...' : 'Run Matching'}
-          </Button>
-        </div>
+            <span className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </span>
+            <Button variant="ghost" size="sm" onClick={clearError}>
+              Dismiss
+            </Button>
+          </div>
+        )}
+
+        {loading && results.length === 0 ? (
+          <MatchingSkeleton />
+        ) : (
+          <div className="space-y-6">
+            {topMatches.length > 0 && !hasActiveFilters && (
+              <TopMatchesShowcase matches={topMatches} />
+            )}
+
+            <MatchFiltersBar />
+
+            {results.length > 0 ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+                  <span>
+                    Showing <strong className="font-medium text-foreground">{results.length}</strong> of{' '}
+                    {total} evaluated matches
+                  </span>
+                  <span>Sorted by fit score</span>
+                </div>
+
+                <MatchResultsTable matches={results} />
+
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-between border-t border-border pt-4">
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      Page {page} of {totalPages}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPage(page - 1)}
+                        disabled={page <= 1 || loading}
+                        leftIcon={<ChevronLeft className="h-3.5 w-3.5" />}
+                      >
+                        Previous
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPage(page + 1)}
+                        disabled={page >= totalPages || loading}
+                        rightIcon={<ChevronRight className="h-3.5 w-3.5" />}
+                      >
+                        Next
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <MatchingEmptyState isFiltered={hasActiveFilters} />
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Error Alert Display */}
-      {error && (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-xs text-destructive flex items-center justify-between shadow-sm">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-          <Button variant="ghost" size="sm" onClick={clearError} className="h-7 text-xs">
-            Dismiss
-          </Button>
-        </div>
-      )}
-
-      {/* Loading Skeleton */}
-      {loading && results.length === 0 ? (
-        <MatchingSkeleton />
-      ) : (
-        <div className="space-y-6">
-          {/* Top Recommendations Showcase */}
-          {topMatches.length > 0 && !hasActiveFilters && (
-            <TopMatchesShowcase matches={topMatches} />
-          )}
-
-          {/* Faceted Filters Toolbar */}
-          <MatchFiltersBar />
-
-          {/* Results Summary & Table */}
-          {results.length > 0 ? (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-                <span>
-                  Showing <strong className="text-foreground">{results.length}</strong> of{' '}
-                  <strong className="text-foreground">{total}</strong> evaluated matches
-                </span>
-                <span className="flex items-center gap-1 font-mono text-[11px]">
-                  <TrendingUp className="h-3.5 w-3.5 text-primary" /> Sorted by fit score
-                </span>
-              </div>
-
-              <MatchResultsTable matches={results} />
-
-              {/* Pagination Bar */}
-              {totalPages > 1 && (
-                <div className="flex items-center justify-between pt-2 px-1">
-                  <span className="text-xs text-muted-foreground font-mono">
-                    Page {page} of {totalPages}
-                  </span>
-
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPage(page - 1)}
-                      disabled={page <= 1 || loading}
-                      className="h-8 px-2.5 text-xs"
-                    >
-                      <ChevronLeft className="h-3.5 w-3.5 mr-1" /> Previous
-                    </Button>
-
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPage(page + 1)}
-                      disabled={page >= totalPages || loading}
-                      className="h-8 px-2.5 text-xs"
-                    >
-                      Next <ChevronRight className="h-3.5 w-3.5 ml-1" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <MatchingEmptyState isFiltered={hasActiveFilters} />
-          )}
-        </div>
-      )}
-
-      {/* Expandable Analysis Modal */}
       <MatchAnalysisModal
         match={selectedResult}
         isOpen={Boolean(selectedResult)}
         onClose={() => selectResult(null)}
       />
-    </div>
+    </AppShell>
   );
 }

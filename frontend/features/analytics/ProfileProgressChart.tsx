@@ -98,13 +98,13 @@ export function ProfileProgressChart({
             >
               {savedSuccess ? (
                 <>
-                  <Check className="h-3.5 w-3.5 mr-1 text-emerald-500" />
+                  <Check className="h-3.5 w-3.5 mr-1 text-success" />
                   Snapshot Recorded
                 </>
               ) : recordingSnapshot ? (
                 <>
                   <div className="h-3.5 w-3.5 mr-1 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  Recording...
+                  Recording…
                 </>
               ) : (
                 <>
@@ -123,16 +123,16 @@ export function ProfileProgressChart({
             <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
               <defs>
                 <linearGradient id="profileGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                  <stop offset="5%" stopColor="hsl(var(--chart-2))" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="hsl(var(--chart-2))" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="readinessGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                  <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="matchGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                  <stop offset="5%" stopColor="hsl(var(--chart-3))" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="hsl(var(--chart-3))" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border) / 0.5)" />
@@ -175,7 +175,7 @@ export function ProfileProgressChart({
                 type="monotone"
                 name="Career Readiness"
                 dataKey="readinessScore"
-                stroke="#10b981"
+                stroke="hsl(var(--chart-1))"
                 fillOpacity={1}
                 fill="url(#readinessGrad)"
                 strokeWidth={2}
@@ -184,7 +184,7 @@ export function ProfileProgressChart({
                 type="monotone"
                 name="Profile Health"
                 dataKey="profileScore"
-                stroke="#8b5cf6"
+                stroke="hsl(var(--chart-2))"
                 fillOpacity={1}
                 fill="url(#profileGrad)"
                 strokeWidth={2}
@@ -193,7 +193,7 @@ export function ProfileProgressChart({
                 type="monotone"
                 name="Avg Match Score"
                 dataKey="matchScore"
-                stroke="#3b82f6"
+                stroke="hsl(var(--chart-3))"
                 fillOpacity={1}
                 fill="url(#matchGrad)"
                 strokeWidth={2}

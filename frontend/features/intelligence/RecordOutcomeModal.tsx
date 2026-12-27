@@ -20,31 +20,31 @@ const OUTCOME_OPTIONS: { type: OutcomeType; label: string; desc: string; color: 
     type: 'InterviewReceived',
     label: 'Interview Received',
     desc: 'Recruiter screen, technical interview, or manager loop scheduled',
-    color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400',
+    color: 'border-emerald-500/40 bg-success/10 text-success',
   },
   {
     type: 'AssessmentReceived',
     label: 'Assessment Received',
     desc: 'Take-home assignment, HackerRank, or automated screening',
-    color: 'border-blue-500/40 bg-blue-500/10 text-blue-400',
+    color: 'border-blue-500/40 bg-info/10 text-info',
   },
   {
     type: 'OfferReceived',
     label: 'Offer Received',
     desc: 'Formal job offer extended by employer',
-    color: 'border-purple-500/40 bg-purple-500/10 text-purple-400',
+    color: 'border-primary/30 bg-primary/10 text-primary',
   },
   {
     type: 'Rejected',
     label: 'Rejected',
     desc: 'Application or post-interview loop declined',
-    color: 'border-rose-500/40 bg-rose-500/10 text-rose-400',
+    color: 'border-rose-500/40 bg-destructive/10 text-destructive',
   },
   {
     type: 'Withdrawn',
     label: 'Withdrawn',
     desc: 'Candidate voluntarily withdrew from hiring process',
-    color: 'border-slate-500/40 bg-slate-500/10 text-slate-400',
+    color: 'border-slate-500/40 bg-surface-subtle/500/10 text-muted-foreground/80',
   },
 ];
 
@@ -115,7 +115,7 @@ export function RecordOutcomeModal({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="p-3 text-xs bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-md">
+          <div className="p-3 text-xs bg-destructive/10 border border-destructive/30 text-destructive rounded-md">
             {error}
           </div>
         )}
@@ -159,7 +159,7 @@ export function RecordOutcomeModal({
                   type="button"
                   key={opt.type}
                   onClick={() => setOutcomeType(opt.type)}
-                  className={`text-left p-3 rounded-lg border transition-all ${
+                  className={`text-left p-3 rounded-lg border transition-[color,background-color,border-color,opacity,transform] ${
                     isSelected
                       ? `${opt.color} ring-1 ring-primary shadow-sm`
                       : 'border-border/60 bg-muted/20 hover:bg-muted/40 text-muted-foreground'
@@ -217,7 +217,7 @@ export function RecordOutcomeModal({
           </label>
           <textarea
             rows={3}
-            placeholder="Feedback received, topics covered, or reasons noted..."
+            placeholder="Feedback received, topics covered, or reasons noted…"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="w-full bg-background border border-border rounded-md p-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
@@ -230,7 +230,7 @@ export function RecordOutcomeModal({
             Cancel
           </Button>
           <Button type="submit" disabled={loading} className="gap-2">
-            {loading ? 'Recording...' : 'Record Outcome'}
+            {loading ? 'Recording…' : 'Record Outcome'}
           </Button>
         </div>
       </form>

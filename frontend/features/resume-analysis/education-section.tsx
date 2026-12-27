@@ -9,7 +9,7 @@ interface EducationSectionProps {
 
 export const EducationSection: React.FC<EducationSectionProps> = ({ education }) => {
   return (
-    <Card className="border border-border/80 bg-card/60 backdrop-blur-md shadow-sm transition-all hover:border-border">
+    <Card className="border border-border/80 bg-card/60  shadow-sm transition-[color,background-color,border-color,opacity,transform] hover:border-border">
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-500">
@@ -39,7 +39,7 @@ export const EducationSection: React.FC<EducationSectionProps> = ({ education })
             {education.map((edu, idx) => (
               <div
                 key={edu.id || `${edu.institution}-${idx}`}
-                className="p-4 rounded-xl border border-border/60 bg-muted/20 space-y-2 hover:border-border transition-all"
+                className="p-4 rounded-xl border border-border/60 bg-muted/20 space-y-2 hover:border-border transition-[color,background-color,border-color,opacity,transform]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>

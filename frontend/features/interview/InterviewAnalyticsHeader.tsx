@@ -54,17 +54,17 @@ export function InterviewAnalyticsHeader({
   const completionPct = total > 0 ? Math.min(100, Math.round((completed / total) * 100)) : 0;
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-emerald-500';
-    if (score >= 65) return 'text-blue-500';
-    if (score >= 50) return 'text-amber-500';
-    return 'text-rose-500';
+    if (score >= 80) return 'text-success';
+    if (score >= 65) return 'text-info';
+    if (score >= 50) return 'text-warning';
+    return 'text-destructive';
   };
 
   const getReadinessBadge = (score: number) => {
-    if (score >= 85) return { label: 'High Readiness', variant: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' };
-    if (score >= 70) return { label: 'Interview Ready', variant: 'bg-blue-500/10 text-blue-500 border-blue-500/30' };
-    if (score >= 50) return { label: 'Emerging', variant: 'bg-amber-500/10 text-amber-500 border-amber-500/30' };
-    return { label: 'Needs Practice', variant: 'bg-rose-500/10 text-rose-500 border-rose-500/30' };
+    if (score >= 85) return { label: 'High Readiness', variant: 'bg-success/10 text-success border-success/25' };
+    if (score >= 70) return { label: 'Interview Ready', variant: 'bg-info/10 text-info border-info/25' };
+    if (score >= 50) return { label: 'Emerging', variant: 'bg-warning/10 text-warning border-warning/30' };
+    return { label: 'Needs Practice', variant: 'bg-destructive/10 text-destructive border-destructive/30' };
   };
 
   const readinessBadge = getReadinessBadge(readiness);
@@ -74,7 +74,7 @@ export function InterviewAnalyticsHeader({
       {/* 4 Primary KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Questions Completed */}
-        <Card className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-all">
+        <Card className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-[color,background-color,border-color,opacity,transform]">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground">Questions Completed</span>
             <div className="p-1.5 rounded-md bg-primary/10 text-primary">
@@ -95,10 +95,10 @@ export function InterviewAnalyticsHeader({
         </Card>
 
         {/* Average Score */}
-        <Card className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-all">
+        <Card className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-[color,background-color,border-color,opacity,transform]">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground">Average Score</span>
-            <div className="p-1.5 rounded-md bg-blue-500/10 text-blue-500">
+            <div className="p-1.5 rounded-md bg-info/10 text-info">
               <Award className="w-4 h-4" />
             </div>
           </div>
@@ -114,10 +114,10 @@ export function InterviewAnalyticsHeader({
         </Card>
 
         {/* Interview Readiness */}
-        <Card className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-all">
+        <Card className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-[color,background-color,border-color,opacity,transform]">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground">Readiness Score</span>
-            <div className="p-1.5 rounded-md bg-purple-500/10 text-purple-500">
+            <div className="p-1.5 rounded-md bg-primary/10 text-primary">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
@@ -135,10 +135,10 @@ export function InterviewAnalyticsHeader({
         </Card>
 
         {/* Mock Interviews */}
-        <Card className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-all">
+        <Card className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-[color,background-color,border-color,opacity,transform]">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground">Mock Interviews</span>
-            <div className="p-1.5 rounded-md bg-amber-500/10 text-amber-500">
+            <div className="p-1.5 rounded-md bg-warning/10 text-warning">
               <Flame className="w-4 h-4" />
             </div>
           </div>
@@ -156,7 +156,7 @@ export function InterviewAnalyticsHeader({
       {(strongAreas.length > 0 || weakAreas.length > 0) && (
         <Card className="p-3 border-border/50 bg-card/50 backdrop-blur-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-emerald-500 flex items-center gap-1">
+            <span className="font-semibold text-success flex items-center gap-1">
               <TrendingUp className="w-3.5 h-3.5" /> Strong Areas:
             </span>
             {strongAreas.length > 0 ? (
@@ -164,7 +164,7 @@ export function InterviewAnalyticsHeader({
                 <Badge
                   key={idx}
                   variant="outline"
-                  className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[11px] py-0"
+                  className="bg-success/10 text-success border-success/25 text-[11px] py-0"
                 >
                   {skill}
                 </Badge>
@@ -175,7 +175,7 @@ export function InterviewAnalyticsHeader({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-amber-500 flex items-center gap-1">
+            <span className="font-semibold text-warning flex items-center gap-1">
               <AlertTriangle className="w-3.5 h-3.5" /> Growth Areas:
             </span>
             {weakAreas.length > 0 ? (
@@ -183,7 +183,7 @@ export function InterviewAnalyticsHeader({
                 <Badge
                   key={idx}
                   variant="outline"
-                  className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-[11px] py-0"
+                  className="bg-warning/10 text-warning border-warning/30 text-[11px] py-0"
                 >
                   {skill}
                 </Badge>

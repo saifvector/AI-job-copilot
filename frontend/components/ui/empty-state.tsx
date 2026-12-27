@@ -22,17 +22,19 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-border/80 p-8 text-center animate-fade-in',
+        'flex min-h-[240px] flex-col items-center justify-center rounded-lg border border-dashed border-border bg-surface-subtle/30 px-6 py-10 text-center',
         className
       )}
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 border border-border text-muted-foreground shadow-inner mb-4">
-        {icon || <Inbox className="h-8 w-8 stroke-[1.5]" />}
+      <div className="flex h-11 w-11 items-center justify-center rounded-md border border-border bg-card text-muted-foreground mb-4">
+        {icon || <Inbox className="h-5 w-5 stroke-[1.5]" aria-hidden="true" />}
       </div>
-      <h3 className="text-base font-semibold tracking-tight text-foreground">{title}</h3>
-      <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">{description}</p>
+      <h3 className="text-sm font-semibold tracking-tight text-foreground">{title}</h3>
+      <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-muted-foreground">
+        {description}
+      </p>
       {(action || secondaryAction) && (
-        <div className="mt-6 flex items-center space-x-3">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           {action}
           {secondaryAction}
         </div>

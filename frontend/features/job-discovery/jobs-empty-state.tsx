@@ -41,10 +41,10 @@ export function JobsEmptyState({ hasFilters, onReset, onSync, syncing = false }:
           size="sm"
           onClick={onSync}
           disabled={syncing}
-          className="gap-2 bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-500 text-white shadow-sm"
+          className="gap-2 bg-primary hover:opacity-92 text-white shadow-sm"
         >
           <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
-          <span>{syncing ? 'Synchronizing...' : 'Sync Jobs Now'}</span>
+          <span>{syncing ? 'Synchronizing…' : 'Sync Jobs Now'}</span>
         </Button>
       </div>
     </div>

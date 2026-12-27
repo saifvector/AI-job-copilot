@@ -37,11 +37,11 @@ export function MatchResultsTable({ matches }: MatchResultsTableProps) {
       case 'remoteok':
         return <Badge className="bg-red-500/15 text-red-400 border-red-500/30 text-[10px]">RemoteOK</Badge>;
       case 'greenhouse':
-        return <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30 text-[10px]">Greenhouse</Badge>;
+        return <Badge className="bg-success/100/15 text-success border-success/25 text-[10px]">Greenhouse</Badge>;
       case 'lever':
-        return <Badge className="bg-blue-500/15 text-blue-400 border-blue-500/30 text-[10px]">Lever</Badge>;
+        return <Badge className="bg-info/15 text-info border-info/25 text-[10px]">Lever</Badge>;
       case 'wellfound':
-        return <Badge className="bg-purple-500/15 text-purple-400 border-purple-500/30 text-[10px]">Wellfound</Badge>;
+        return <Badge className="bg-primary/15 text-primary border-primary/25 text-[10px]">Wellfound</Badge>;
       default:
         return <Badge variant="outline" className="text-[10px]">{source}</Badge>;
     }
@@ -115,7 +115,7 @@ export function MatchResultsTable({ matches }: MatchResultsTableProps) {
 
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       {salaryText && (
-                        <span className="inline-flex items-center gap-0.5 font-medium text-emerald-400">
+                        <span className="inline-flex items-center gap-0.5 font-medium text-success">
                           <DollarSign className="h-3 w-3" />
                           {salaryText}
                         </span>

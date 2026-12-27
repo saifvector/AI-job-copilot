@@ -17,9 +17,9 @@ export const JobSummaryCard: React.FC<JobSummaryCardProps> = ({ job, status = 'D
 
   if (!job) {
     return (
-      <Card className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm">
-        <CardContent className="p-6 text-center text-slate-500 dark:text-slate-400">
-          <Briefcase className="w-8 h-8 mx-auto mb-2 text-slate-400 opacity-60" />
+      <Card className="border border-border bg-card shadow-sm">
+        <CardContent className="p-6 text-center text-muted-foreground">
+          <Briefcase className="w-8 h-8 mx-auto mb-2 text-muted-foreground/80 opacity-60" />
           <p className="text-sm font-medium">Select a target job posting to start preparing your application.</p>
         </CardContent>
       </Card>
@@ -40,30 +40,30 @@ export const JobSummaryCard: React.FC<JobSummaryCardProps> = ({ job, status = 'D
   };
 
   return (
-    <Card className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm overflow-hidden mb-6">
-      <CardHeader className="p-5 pb-3 border-b border-slate-100 dark:border-slate-800/80">
+    <Card className="border border-border bg-card shadow-sm overflow-hidden mb-6">
+      <CardHeader className="p-5 pb-3 border-b border-border/70 border-border/80">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 dark:bg-blue-950/70 text-primary dark:text-info border border-blue-200 dark:border-blue-800">
                 Target Role
               </span>
               {getStatusBadge(status)}
             </div>
-            <CardTitle className="text-xl font-bold text-slate-900 dark:text-white">
+            <CardTitle className="text-xl font-bold text-foreground">
               {job.title}
             </CardTitle>
-            <CardDescription className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mt-1.5 flex-wrap">
-              <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
-                <Building2 className="w-3.5 h-3.5 text-slate-400" />
+            <CardDescription className="flex items-center gap-4 text-xs text-muted-foreground mt-1.5 flex-wrap">
+              <span className="flex items-center gap-1 font-medium text-foreground/85 text-foreground/90">
+                <Building2 className="w-3.5 h-3.5 text-muted-foreground/80" />
                 {job.company}
               </span>
               <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                <MapPin className="w-3.5 h-3.5 text-muted-foreground/80" />
                 {job.location}
               </span>
               {job.salary && (
-                <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                <span className="flex items-center gap-1 text-success dark:text-success font-medium">
                   <DollarSign className="w-3.5 h-3.5" />
                   {job.salary}
                 </span>
@@ -76,7 +76,7 @@ export const JobSummaryCard: React.FC<JobSummaryCardProps> = ({ job, status = 'D
               href={job.applyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-secondary bg-secondary text-foreground/85 text-foreground/90 hover:bg-muted dark:hover:bg-slate-700 transition-colors shrink-0"
             >
               <span>View Original Job Posting</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -88,14 +88,14 @@ export const JobSummaryCard: React.FC<JobSummaryCardProps> = ({ job, status = 'D
       <CardContent className="p-5 pt-4">
         {job.requirements && job.requirements.length > 0 && (
           <div className="mb-4">
-            <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
               Key Requirements & Focus Skills
             </h4>
             <div className="flex flex-wrap gap-1.5">
               {job.requirements.map((req, idx) => (
                 <span
                   key={idx}
-                  className="text-xs px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60"
+                  className="text-xs px-2.5 py-1 rounded-md bg-secondary bg-secondary text-foreground/85 text-foreground/90 border border-border/60 border-border/60"
                 >
                   {req}
                 </span>
@@ -107,13 +107,13 @@ export const JobSummaryCard: React.FC<JobSummaryCardProps> = ({ job, status = 'D
         {job.description && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Job Overview
               </h4>
               <button
                 type="button"
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                className="text-xs font-medium text-primary dark:text-info hover:underline flex items-center gap-1"
               >
                 {isExpanded ? (
                   <>
@@ -128,7 +128,7 @@ export const JobSummaryCard: React.FC<JobSummaryCardProps> = ({ job, status = 'D
                 )}
               </button>
             </div>
-            <p className={`text-xs text-slate-600 dark:text-slate-400 leading-relaxed ${
+            <p className={`text-xs text-muted-foreground leading-relaxed ${
               isExpanded ? '' : 'line-clamp-2'
             }`}>
               {job.description}

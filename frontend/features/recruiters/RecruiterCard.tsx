@@ -47,7 +47,7 @@ export function RecruiterCard({
   onAddReferral,
 }: RecruiterCardProps) {
   return (
-    <Card className="p-4 rounded-xl border border-border/60 bg-card hover:border-primary/50 transition-all shadow-sm hover:shadow-md flex flex-col justify-between group">
+    <Card className="p-4 rounded-xl border border-border/60 bg-card hover:border-primary/50 transition-[color,background-color,border-color,opacity,transform] shadow-sm hover:shadow-md flex flex-col justify-between group">
       <div className="space-y-3">
         {/* Header row */}
         <div className="flex items-start justify-between gap-2">
@@ -80,7 +80,7 @@ export function RecruiterCard({
               title={recruiter.email}
               onClick={(e) => e.stopPropagation()}
             >
-              <Mail className="h-3.5 w-3.5 text-blue-500 flex-shrink-0" />
+              <Mail className="h-3.5 w-3.5 text-info flex-shrink-0" />
               <span className="truncate">{recruiter.email}</span>
             </a>
           ) : (
@@ -92,7 +92,7 @@ export function RecruiterCard({
               href={recruiter.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 hover:text-blue-500 transition-colors ml-auto text-blue-400 font-medium text-[11px]"
+              className="inline-flex items-center gap-1 hover:text-info transition-colors ml-auto text-info font-medium text-[11px]"
               onClick={(e) => e.stopPropagation()}
             >
               <Linkedin className="h-3.5 w-3.5" />
@@ -118,14 +118,14 @@ export function RecruiterCard({
               className="inline-flex items-center gap-1 font-medium text-foreground"
               title="Touchpoints logged"
             >
-              <MessageSquare className="h-3 w-3 text-blue-500" />
+              <MessageSquare className="h-3 w-3 text-info" />
               {recruiter.interactionCount}
             </span>
             <span
               className="inline-flex items-center gap-1 font-medium text-foreground"
               title="Referrals tracked"
             >
-              <Award className="h-3 w-3 text-purple-500" />
+              <Award className="h-3 w-3 text-primary" />
               {recruiter.referralCount}
             </span>
           </div>
@@ -151,7 +151,7 @@ export function RecruiterCard({
             variant="outline"
             size="sm"
             onClick={() => onAddReferral(recruiter)}
-            className="text-[10px] h-7 px-1.5 border-border/60 hover:border-purple-500/40 hover:bg-purple-500/10 text-purple-400 gap-1"
+            className="text-[10px] h-7 px-1.5 border-border/60 hover:border-primary/30 hover:bg-primary/10 text-primary gap-1"
           >
             <Award className="h-3 w-3" />
             <span>Referral</span>

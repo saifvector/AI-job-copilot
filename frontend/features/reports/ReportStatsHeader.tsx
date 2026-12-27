@@ -30,27 +30,27 @@ export function ReportStatsHeader({ stats, loading = false }: ReportStatsHeaderP
       value: stats ? stats.totalReports.toString() : '0',
       subtitle: 'Active generated exports',
       icon: FileText,
-      color: 'text-indigo-500',
-      bgColor: 'bg-indigo-500/10',
-      borderColor: 'border-indigo-500/20',
+      color: 'text-info',
+      bgColor: 'bg-info/10',
+      borderColor: 'border-info/25',
     },
     {
       title: 'Total Downloads',
       value: stats ? stats.totalDownloads.toString() : '0',
       subtitle: 'Files exported & saved',
       icon: Download,
-      color: 'text-emerald-500',
-      bgColor: 'bg-emerald-500/10',
-      borderColor: 'border-emerald-500/20',
+      color: 'text-success',
+      bgColor: 'bg-success/10',
+      borderColor: 'border-success/20',
     },
     {
       title: 'Storage Used',
       value: stats ? formatBytes(stats.storageUsedBytes) : '0 B',
       subtitle: 'Disk footprint on server',
       icon: HardDrive,
-      color: 'text-blue-500',
-      bgColor: 'bg-blue-500/10',
-      borderColor: 'border-blue-500/20',
+      color: 'text-info',
+      bgColor: 'bg-info/10',
+      borderColor: 'border-info/25',
     },
     {
       title: 'Top Report Category',
@@ -59,9 +59,9 @@ export function ReportStatsHeader({ stats, loading = false }: ReportStatsHeaderP
         : 'Performance',
       subtitle: 'Most frequent export type',
       icon: Sparkles,
-      color: 'text-purple-500',
-      bgColor: 'bg-purple-500/10',
-      borderColor: 'border-purple-500/20',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
+      borderColor: 'border-primary/20',
     },
   ];
 
@@ -82,7 +82,7 @@ export function ReportStatsHeader({ stats, loading = false }: ReportStatsHeaderP
             </div>
             <div>
               <div className="text-xl font-bold text-foreground">
-                {loading ? '...' : card.value}
+                {loading ? '…' : card.value}
               </div>
               <p className="text-[11px] text-muted-foreground mt-0.5">{card.subtitle}</p>
             </div>

@@ -38,7 +38,7 @@ export const KeywordCoverageWidget: React.FC<KeywordCoverageWidgetProps> = ({
       <CardHeader className="pb-3 border-b border-border/40">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+            <ShieldCheck className="w-4 h-4 text-success" />
             Keyword Alignment & Coverage
           </CardTitle>
           <span className="text-xs font-semibold text-muted-foreground">
@@ -55,8 +55,8 @@ export const KeywordCoverageWidget: React.FC<KeywordCoverageWidgetProps> = ({
           </div>
           <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                coverage >= 80 ? 'bg-emerald-500' : coverage >= 60 ? 'bg-blue-500' : 'bg-amber-500'
+              className={`h-full rounded-full transition-[color,background-color,border-color,opacity,transform] duration-500 ${
+                coverage >= 80 ? 'bg-success/100' : coverage >= 60 ? 'bg-info' : 'bg-warning/100'
               }`}
               style={{ width: `${Math.min(100, Math.max(0, coverage))}%` }}
             />
@@ -69,7 +69,7 @@ export const KeywordCoverageWidget: React.FC<KeywordCoverageWidgetProps> = ({
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Search keywords..."
+              placeholder="Search keywords…"
               value={filterQuery}
               onChange={(e) => setFilterQuery(e.target.value)}
               className="pl-8 h-8 text-xs bg-muted/20"
@@ -80,7 +80,7 @@ export const KeywordCoverageWidget: React.FC<KeywordCoverageWidgetProps> = ({
         {/* Matched Keywords */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-success dark:text-success flex items-center gap-1.5">
               <Check className="w-3.5 h-3.5" />
               Verified Matched Keywords ({matched.length})
             </span>
@@ -91,7 +91,7 @@ export const KeywordCoverageWidget: React.FC<KeywordCoverageWidgetProps> = ({
                 <Badge
                   key={kw}
                   variant="outline"
-                  className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 text-[11px] font-normal py-0.5"
+                  className="bg-success/10 dark:bg-emerald-950/30 text-success dark:text-emerald-300 border-success/25 border-success/30 text-[11px] font-normal py-0.5"
                 >
                   {kw}
                 </Badge>
@@ -105,7 +105,7 @@ export const KeywordCoverageWidget: React.FC<KeywordCoverageWidgetProps> = ({
         {/* Missing Keywords (Truthfulness Protected) */}
         <div className="space-y-2 pt-2 border-t border-border/40">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-warning dark:text-warning flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5" />
               Missing Job Keywords ({missing.length})
             </span>
@@ -120,7 +120,7 @@ export const KeywordCoverageWidget: React.FC<KeywordCoverageWidgetProps> = ({
                 <Badge
                   key={kw}
                   variant="outline"
-                  className="bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 text-[11px] font-normal py-0.5"
+                  className="bg-warning/10 dark:bg-amber-950/30 text-warning dark:text-amber-300 border-warning/25 dark:border-amber-800 text-[11px] font-normal py-0.5"
                 >
                   {kw}
                 </Badge>

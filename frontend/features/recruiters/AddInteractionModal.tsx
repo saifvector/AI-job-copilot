@@ -34,31 +34,31 @@ const INTERACTION_TYPES: {
     type: 'Message',
     label: 'LinkedIn / DM',
     icon: MessageSquare,
-    color: 'text-blue-500 bg-blue-500/10 border-blue-500/30',
+    color: 'text-info bg-info/10 border-info/25',
   },
   {
     type: 'Email',
     label: 'Direct Email',
     icon: Mail,
-    color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30',
+    color: 'text-success bg-success/10 border-success/25',
   },
   {
     type: 'Call',
     label: 'Phone Call',
     icon: PhoneCall,
-    color: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
+    color: 'text-warning bg-warning/10 border-warning/30',
   },
   {
     type: 'Interview',
     label: 'Interview Round',
     icon: Video,
-    color: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/30',
+    color: 'text-info bg-info/10 border-info/30',
   },
   {
     type: 'Referral',
     label: 'Referral Check-in',
     icon: Award,
-    color: 'text-purple-500 bg-purple-500/10 border-purple-500/30',
+    color: 'text-primary bg-primary/10 border-primary/25',
   },
 ];
 
@@ -122,7 +122,7 @@ export function AddInteractionModal({
         </div>
 
         {formError && (
-          <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+          <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-center gap-2">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />
             <span>{formError}</span>
           </div>
@@ -142,7 +142,7 @@ export function AddInteractionModal({
                   type="button"
                   key={t.type}
                   onClick={() => setType(t.type)}
-                  className={`p-2.5 rounded-lg border text-left transition-all flex items-center gap-2 text-xs font-medium ${
+                  className={`p-2.5 rounded-lg border text-left transition-[color,background-color,border-color,opacity,transform] flex items-center gap-2 text-xs font-medium ${
                     isSelected
                       ? `${t.color} ring-1 ring-primary/40 font-semibold shadow-sm`
                       : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
@@ -173,14 +173,14 @@ export function AddInteractionModal({
         {/* Summary Field */}
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-foreground">
-            Summary / Discussion Notes <span className="text-rose-500">*</span>
+            Summary / Discussion Notes <span className="text-destructive">*</span>
           </label>
           <textarea
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             rows={4}
             required
-            placeholder="e.g. Sent customized pitch regarding the Staff Backend Engineer role. Recruiter replied asking for availability next Tuesday..."
+            placeholder="e.g. Sent customized pitch regarding the Staff Backend Engineer role. Recruiter replied asking for availability next Tuesday…"
             className="w-full text-xs rounded-md border border-border/70 bg-background/50 p-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -203,7 +203,7 @@ export function AddInteractionModal({
             disabled={loading}
             className="text-xs h-8 bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
           >
-            {loading ? 'Logging...' : 'Save Touchpoint'}
+            {loading ? 'Logging…' : 'Save Touchpoint'}
           </Button>
         </div>
       </form>

@@ -32,7 +32,7 @@ export function MissingSkillsChart({ data, loading }: MissingSkillsChartProps) {
       <Card className="h-full">
         <CardHeader>
           <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-amber-500" />
+            <AlertCircle className="h-4 w-4 text-warning" />
             Top Missing Skills
           </CardTitle>
           <CardDescription>Most frequently missing qualifications across target jobs</CardDescription>
@@ -50,10 +50,10 @@ export function MissingSkillsChart({ data, loading }: MissingSkillsChartProps) {
     importance: item.importance,
     color:
       item.importance === 'High'
-        ? '#ef4444' // Rose / Red
+        ? 'hsl(var(--chart-4))' // Rose / Red
         : item.importance === 'Medium'
-        ? '#f59e0b' // Amber
-        : '#3b82f6', // Blue
+        ? 'hsl(var(--chart-2))' // Amber
+        : 'hsl(var(--chart-3))', // Blue
   }));
 
   return (
@@ -61,10 +61,10 @@ export function MissingSkillsChart({ data, loading }: MissingSkillsChartProps) {
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-amber-500" />
+            <AlertCircle className="h-4 w-4 text-warning" />
             Skill Gap Hotspots
           </CardTitle>
-          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500">
+          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-warning/10 text-warning">
             High Impact
           </span>
         </div>
@@ -97,7 +97,7 @@ export function MissingSkillsChart({ data, loading }: MissingSkillsChartProps) {
                       return (
                         <div className="rounded-lg border border-border bg-background/95 p-2.5 shadow-md backdrop-blur-sm text-xs space-y-1">
                           <p className="font-semibold text-foreground">{item.name}</p>
-                          <p className="text-rose-500 font-medium">{item.frequency} Matched Roles Missing</p>
+                          <p className="text-destructive font-medium">{item.frequency} Matched Roles Missing</p>
                           <p className="text-muted-foreground">Priority: {item.importance}</p>
                         </div>
                       );

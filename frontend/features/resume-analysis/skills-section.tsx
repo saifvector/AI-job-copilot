@@ -13,22 +13,22 @@ const CATEGORY_STYLES: Record<
   { badge: string; border: string; bg: string; text: string }
 > = {
   'Programming Language': {
-    badge: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
-    border: 'border-blue-500/30',
-    bg: 'bg-blue-500/5',
-    text: 'text-blue-600 dark:text-blue-400',
+    badge: 'bg-info/10 text-primary dark:text-info border-info/25',
+    border: 'border-info/25',
+    bg: 'bg-info/5',
+    text: 'text-primary dark:text-info',
   },
   Framework: {
-    badge: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
-    border: 'border-purple-500/30',
-    bg: 'bg-purple-500/5',
-    text: 'text-purple-600 dark:text-purple-400',
+    badge: 'bg-primary/10 text-primary dark:text-primary border-primary/20',
+    border: 'border-primary/25',
+    bg: 'bg-primary/5',
+    text: 'text-primary dark:text-primary',
   },
   Database: {
-    badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-    border: 'border-emerald-500/30',
-    bg: 'bg-emerald-500/5',
-    text: 'text-emerald-600 dark:text-emerald-400',
+    badge: 'bg-success/10 text-success dark:text-success border-success/20',
+    border: 'border-success/25',
+    bg: 'bg-success/5',
+    text: 'text-success dark:text-success',
   },
   Cloud: {
     badge: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
@@ -37,10 +37,10 @@ const CATEGORY_STYLES: Record<
     text: 'text-sky-600 dark:text-sky-400',
   },
   'AI/ML': {
-    badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-    border: 'border-amber-500/30',
-    bg: 'bg-amber-500/5',
-    text: 'text-amber-600 dark:text-amber-400',
+    badge: 'bg-warning/10 text-warning dark:text-warning border-warning/25',
+    border: 'border-warning/30',
+    bg: 'bg-warning/5',
+    text: 'text-warning dark:text-warning',
   },
   Tool: {
     badge: 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20',
@@ -70,7 +70,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills }) => {
   }, [skills, selectedCategory]);
 
   return (
-    <Card className="border border-border/80 bg-card/60 backdrop-blur-md shadow-sm transition-all hover:border-border">
+    <Card className="border border-border/80 bg-card/60  shadow-sm transition-[color,background-color,border-color,opacity,transform] hover:border-border">
       <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -97,7 +97,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills }) => {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-2.5 py-1 rounded-md transition-all font-medium ${
+                className={`px-2.5 py-1 rounded-md transition-[color,background-color,border-color,opacity,transform] font-medium ${
                   selectedCategory === cat
                     ? 'bg-background text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
@@ -125,7 +125,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills }) => {
               return (
                 <div
                   key={skill.id || skill.name}
-                  className={`flex items-center justify-between p-3 rounded-lg border ${styles.border} ${styles.bg} transition-all hover:shadow-sm`}
+                  className={`flex items-center justify-between p-3 rounded-lg border ${styles.border} ${styles.bg} transition-[color,background-color,border-color,opacity,transform] hover:shadow-sm`}
                 >
                   <div className="space-y-1">
                     <span className="text-sm font-semibold text-foreground">
@@ -143,7 +143,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills }) => {
                     <div className="flex items-center gap-1">
                       <div className="h-1.5 w-12 bg-muted rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-primary rounded-full transition-all duration-500"
+                          className="h-full bg-primary rounded-full transition-[color,background-color,border-color,opacity,transform] duration-500"
                           style={{ width: `${percent}%` }}
                         />
                       </div>

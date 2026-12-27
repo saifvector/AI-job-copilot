@@ -39,7 +39,7 @@ export function JobSearchBar({ initialQuery = '', onSearch, loading = false }: J
           <Input
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by job title, company, technology (e.g., Senior Python Engineer, Stripe, FastAPI)..."
+            placeholder="Search by job title, company, technology (e.g., Senior Python Engineer, Stripe, FastAPI)…"
             className="pl-10 pr-10 h-12 text-base rounded-xl border-border/70 focus-visible:ring-primary/40 shadow-sm"
           />
           {searchTerm && (
@@ -73,7 +73,7 @@ export function JobSearchBar({ initialQuery = '', onSearch, loading = false }: J
             key={role}
             type="button"
             onClick={() => handleQuickRole(role)}
-            className="rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-xs hover:bg-muted/80 hover:border-primary/40 hover:text-primary transition-all"
+            className="rounded-full border border-border/60 bg-muted/30 px-2.5 py-1 text-xs hover:bg-muted/80 hover:border-primary/40 hover:text-primary transition-[color,background-color,border-color,opacity,transform]"
           >
             {role}
           </button>

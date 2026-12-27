@@ -81,7 +81,7 @@ export function ScheduleInterviewModal({
                 type="button"
                 key={type.value}
                 onClick={() => setInterviewType(type.value)}
-                className={`p-2.5 text-left rounded-lg border text-xs transition-all ${
+                className={`p-2.5 text-left rounded-lg border text-xs transition-[color,background-color,border-color,opacity,transform] ${
                   interviewType === type.value
                     ? 'border-primary bg-primary/10 text-primary font-medium ring-1 ring-primary/30'
                     : 'border-border/60 hover:border-border text-foreground hover:bg-muted/30'
@@ -133,7 +133,7 @@ export function ScheduleInterviewModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            placeholder="Interviewer names, focus topics, video link, or questions to ask..."
+            placeholder="Interviewer names, focus topics, video link, or questions to ask…"
             className="w-full text-xs rounded-lg border border-border/60 bg-background px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary placeholder:text-muted-foreground/60 resize-none"
           />
         </div>
@@ -144,7 +144,7 @@ export function ScheduleInterviewModal({
             Cancel
           </Button>
           <Button type="submit" size="sm" disabled={submitting || !interviewDate}>
-            {submitting ? 'Scheduling...' : 'Confirm Interview'}
+            {submitting ? 'Scheduling…' : 'Confirm Interview'}
           </Button>
         </div>
       </form>

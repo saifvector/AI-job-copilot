@@ -33,7 +33,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
           <div className="flex items-center gap-4">
             <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 via-primary/10 to-indigo-500/20 border border-primary/20 text-primary shadow-inner">
               <User className="h-8 w-8" />
-              <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
+              <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-success/100 text-white shadow">
                 <CheckCircle2 className="h-3.5 w-3.5" />
               </div>
             </div>
@@ -43,7 +43,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
                 <h2 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">
                   {contact?.name || 'Verified Candidate'}
                 </h2>
-                <Badge variant="secondary" className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                <Badge variant="secondary" className="text-xs bg-success/10 text-success dark:text-success border-success/20">
                   AI Parsed
                 </Badge>
               </div>

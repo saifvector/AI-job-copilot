@@ -89,8 +89,8 @@ export function SkillImpactChart({ data, loading }: SkillImpactChartProps) {
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-                <Bar dataKey="interviews" name="Interviews Influenced" fill="#10b981" radius={[0, 4, 4, 0]} />
-                <Bar dataKey="offers" name="Offers Influenced" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="interviews" name="Interviews Influenced" fill="hsl(var(--chart-1))" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="offers" name="Offers Influenced" fill="hsl(var(--chart-2))" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

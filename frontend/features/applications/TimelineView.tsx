@@ -39,15 +39,15 @@ export function TimelineView({
       case 'CREATED':
         return <Sparkles className="w-3.5 h-3.5 text-primary" />;
       case 'STATUS_CHANGE':
-        return <ArrowRightCircle className="w-3.5 h-3.5 text-blue-500" />;
+        return <ArrowRightCircle className="w-3.5 h-3.5 text-info" />;
       case 'INTERVIEW_SCHEDULED':
-        return <Calendar className="w-3.5 h-3.5 text-indigo-500" />;
+        return <Calendar className="w-3.5 h-3.5 text-info" />;
       case 'NOTE_ADDED':
-        return <FileText className="w-3.5 h-3.5 text-amber-500" />;
+        return <FileText className="w-3.5 h-3.5 text-warning" />;
       case 'OFFER_RECEIVED':
-        return <Award className="w-3.5 h-3.5 text-emerald-500" />;
+        return <Award className="w-3.5 h-3.5 text-success" />;
       case 'REJECTED':
-        return <XCircle className="w-3.5 h-3.5 text-rose-500" />;
+        return <XCircle className="w-3.5 h-3.5 text-destructive" />;
       default:
         return <Activity className="w-3.5 h-3.5 text-muted-foreground" />;
     }
@@ -59,15 +59,15 @@ export function TimelineView({
       case 'CREATED':
         return 'bg-primary/10 border-primary/20 text-primary';
       case 'STATUS_CHANGE':
-        return 'bg-blue-500/10 border-blue-500/20 text-blue-500';
+        return 'bg-info/10 border-info/25 text-info';
       case 'INTERVIEW_SCHEDULED':
-        return 'bg-indigo-500/10 border-indigo-500/20 text-indigo-500';
+        return 'bg-info/10 border-info/25 text-info';
       case 'NOTE_ADDED':
-        return 'bg-amber-500/10 border-amber-500/20 text-amber-500';
+        return 'bg-warning/10 border-warning/25 text-warning';
       case 'OFFER_RECEIVED':
-        return 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500';
+        return 'bg-success/10 border-success/20 text-success';
       case 'REJECTED':
-        return 'bg-rose-500/10 border-rose-500/20 text-rose-500';
+        return 'bg-destructive/10 border-destructive/25 text-destructive';
       default:
         return 'bg-muted border-border/40 text-muted-foreground';
     }
@@ -119,7 +119,7 @@ export function TimelineView({
             <Input
               value={newEventText}
               onChange={(e) => setNewEventText(e.target.value)}
-              placeholder="e.g. Recruiter sent follow-up email regarding salary band..."
+              placeholder="e.g. Recruiter sent follow-up email regarding salary band…"
               className="text-xs flex-1 h-8"
               required
             />

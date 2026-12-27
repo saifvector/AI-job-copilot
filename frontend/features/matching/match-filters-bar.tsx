@@ -75,7 +75,7 @@ export function MatchFiltersBar() {
             <div className="relative">
               <Briefcase className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="e.g. AI Engineer..."
+                placeholder="e.g. AI Engineer…"
                 value={roleInput}
                 onChange={(e) => setRoleInput(e.target.value)}
                 className="pl-8 h-9 text-xs"
@@ -91,7 +91,7 @@ export function MatchFiltersBar() {
             <div className="relative">
               <MapPin className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="e.g. Remote, SF..."
+                placeholder="e.g. Remote, SF…"
                 value={locationInput}
                 onChange={(e) => setLocationInput(e.target.value)}
                 className="pl-8 h-9 text-xs"
@@ -107,7 +107,7 @@ export function MatchFiltersBar() {
             <div className="relative">
               <Building className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="e.g. OpenAI, Stripe..."
+                placeholder="e.g. OpenAI, Stripe…"
                 value={companyInput}
                 onChange={(e) => setCompanyInput(e.target.value)}
                 className="pl-8 h-9 text-xs"
@@ -147,10 +147,10 @@ export function MatchFiltersBar() {
             size="sm"
             onClick={() => runMatching({ limit: 500 })}
             disabled={runningMatch}
-            className="h-9 px-3.5 text-xs bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-sm"
+            className="h-9 px-3.5 text-xs bg-primary hover:opacity-92 text-white shadow-sm"
           >
             <Sparkles className={`mr-1.5 h-3.5 w-3.5 ${runningMatch ? 'animate-spin' : ''}`} />
-            {runningMatch ? 'Scoring Jobs...' : 'Run AI Match'}
+            {runningMatch ? 'Scoring Jobs…' : 'Run AI Match'}
           </Button>
         </div>
       </div>

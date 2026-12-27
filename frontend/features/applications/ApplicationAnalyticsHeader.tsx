@@ -57,40 +57,40 @@ export function ApplicationAnalyticsHeader({
       value: interviews,
       subtitle: `${upcoming} upcoming`,
       icon: Calendar,
-      color: 'text-blue-500',
-      bg: 'bg-blue-500/10',
+      color: 'text-info',
+      bg: 'bg-info/10',
     },
     {
       label: 'Offers Received',
       value: offers,
       subtitle: `${offerRate}% conversion`,
       icon: Award,
-      color: 'text-emerald-500',
-      bg: 'bg-emerald-500/10',
+      color: 'text-success',
+      bg: 'bg-success/10',
     },
     {
       label: 'Response Rate',
       value: `${responseRate}%`,
       subtitle: 'Past applied stage',
       icon: TrendingUp,
-      color: 'text-amber-500',
-      bg: 'bg-amber-500/10',
+      color: 'text-warning',
+      bg: 'bg-warning/10',
     },
     {
       label: 'Interview Rate',
       value: `${interviewRate}%`,
       subtitle: 'Sent to interview',
       icon: Percent,
-      color: 'text-purple-500',
-      bg: 'bg-purple-500/10',
+      color: 'text-primary',
+      bg: 'bg-primary/10',
     },
     {
       label: 'Rejections',
       value: rejections,
       subtitle: 'Recorded outcomes',
       icon: XCircle,
-      color: 'text-rose-500',
-      bg: 'bg-rose-500/10',
+      color: 'text-destructive',
+      bg: 'bg-destructive/10',
     },
   ];
 
@@ -101,7 +101,7 @@ export function ApplicationAnalyticsHeader({
         return (
           <Card
             key={idx}
-            className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-all duration-200"
+            className="p-4 border-border/50 bg-card/70 backdrop-blur-sm hover:border-border transition-[color,background-color,border-color,opacity,transform] duration-200"
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-medium text-muted-foreground truncate">

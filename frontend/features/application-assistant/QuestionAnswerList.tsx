@@ -61,13 +61,13 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
 
   return (
     <div className="space-y-4 mb-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border">
         <div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+          <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-primary dark:text-primary" />
             Application Questions & AI Responses
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Strictly grounded in your verified experience. Review and edit answers before submitting.
           </p>
         </div>
@@ -81,15 +81,15 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
             className="text-xs flex items-center gap-1.5"
           >
             <RotateCw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
-            <span>{isGenerating ? 'Synthesizing...' : 'Regenerate Responses'}</span>
+            <span>{isGenerating ? 'Synthesizing…' : 'Regenerate Responses'}</span>
           </Button>
         </div>
       </div>
 
       {filteredQuestions.length === 0 ? (
-        <Card className="border border-slate-200 dark:border-slate-800 p-8 text-center bg-white dark:bg-slate-900/60">
-          <HelpCircle className="w-8 h-8 mx-auto text-slate-400 opacity-60 mb-2" />
-          <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+        <Card className="border border-border p-8 text-center bg-card">
+          <HelpCircle className="w-8 h-8 mx-auto text-muted-foreground/80 opacity-60 mb-2" />
+          <p className="text-sm font-medium text-muted-foreground text-foreground/90">
             No questions available for this draft.
           </p>
         </Card>
@@ -102,25 +102,25 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
           return (
             <Card
               key={q.id}
-              className={`border transition-all ${
+              className={`border transition-[color,background-color,border-color,opacity,transform] ${
                 isReviewed
-                  ? 'border-emerald-200 dark:border-emerald-900/40 bg-white dark:bg-slate-900/80 shadow-sm'
-                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm'
+                  ? 'border-success/25 dark:border-emerald-900/40 bg-card/80 shadow-sm'
+                  : 'border-border bg-card shadow-sm'
               }`}
             >
-              <CardHeader className="p-4 pb-2 border-b border-slate-100 dark:border-slate-800/80">
+              <CardHeader className="p-4 pb-2 border-b border-border/70 border-border/80">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <span className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-6 h-6 rounded-full bg-secondary bg-secondary text-foreground/85 text-foreground/90 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="text-sm font-bold text-slate-900 dark:text-white">
+                        <span className="text-sm font-bold text-foreground">
                           {q.question}
                         </span>
                         {q.isRequired && (
-                          <span className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] font-semibold text-destructive dark:text-destructive bg-destructive/10 dark:bg-rose-950/60 px-1.5 py-0.5 rounded">
                             Required
                           </span>
                         )}
@@ -137,7 +137,7 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
                       className={`h-7 px-2.5 text-xs flex items-center gap-1 ${
                         isReviewed
                           ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          : 'text-muted-foreground hover:bg-secondary dark:hover:bg-slate-800'
                       }`}
                     >
                       <CheckCircle className="w-3.5 h-3.5" />
@@ -148,11 +148,11 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
                       variant="ghost"
                       size="sm"
                       onClick={() => handleCopy(q.id, currentVal)}
-                      className="h-7 px-2 text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      className="h-7 px-2 text-xs text-muted-foreground hover:bg-secondary dark:hover:bg-slate-800"
                       title="Copy response to clipboard"
                     >
                       {copiedId === q.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <Check className="w-3.5 h-3.5 text-success" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -164,8 +164,8 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
               <CardContent className="p-4 pt-3 space-y-2">
                 {/* Placeholder Warning */}
                 {hasPlaceholder && (
-                  <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <div className="p-2.5 rounded-lg bg-warning/10 dark:bg-amber-950/40 border border-warning/25 dark:border-amber-900/60 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-warning dark:text-warning shrink-0 mt-0.5" />
                     <span>
                       <strong>Candidate Input Required:</strong> Please replace the bracketed placeholder with your specific preferred value before submitting.
                     </span>
@@ -178,10 +178,10 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
                     <button
                       type="button"
                       onClick={() => onUpdateAnswer(q.id, 'Yes', true)}
-                      className={`px-5 py-2 rounded-lg text-sm font-semibold border transition-all ${
+                      className={`px-5 py-2 rounded-lg text-sm font-semibold border transition-[color,background-color,border-color,opacity,transform] ${
                         currentVal.toLowerCase() === 'yes'
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                          : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-slate-400'
+                          ? 'bg-primary text-white border-primary shadow-sm'
+                          : 'bg-card text-foreground/85 text-foreground/90 border-border border-border hover:border-slate-400'
                       }`}
                     >
                       Yes
@@ -189,15 +189,15 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
                     <button
                       type="button"
                       onClick={() => onUpdateAnswer(q.id, 'No', true)}
-                      className={`px-5 py-2 rounded-lg text-sm font-semibold border transition-all ${
+                      className={`px-5 py-2 rounded-lg text-sm font-semibold border transition-[color,background-color,border-color,opacity,transform] ${
                         currentVal.toLowerCase() === 'no'
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                          : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-slate-400'
+                          ? 'bg-primary text-white border-primary shadow-sm'
+                          : 'bg-card text-foreground/85 text-foreground/90 border-border border-border hover:border-slate-400'
                       }`}
                     >
                       No
                     </button>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 ml-2">
+                    <span className="text-xs text-muted-foreground ml-2">
                       Selected: <strong>{currentVal || 'Unselected'}</strong>
                     </span>
                   </div>
@@ -210,7 +210,7 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
                       placeholder="e.g. 5"
                       className="text-sm font-medium"
                     />
-                    <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                    <span className="text-xs text-muted-foreground shrink-0">
                       years of experience
                     </span>
                   </div>
@@ -235,10 +235,10 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
                               }
                               onUpdateAnswer(q.id, nextList.join(', '), true);
                             }}
-                            className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition-all ${
+                            className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition-[color,background-color,border-color,opacity,transform] ${
                               isOptSelected
-                                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                                ? 'bg-primary text-white border-primary shadow-sm'
+                                : 'bg-surface-subtle/50 bg-secondary text-foreground/85 text-foreground/90 border-border border-border hover:border-border'
                             }`}
                           >
                             {opt}
@@ -249,7 +249,7 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
                     <Input
                       value={currentVal}
                       onChange={(e) => onUpdateAnswer(q.id, e.target.value, false)}
-                      placeholder="Custom selection..."
+                      placeholder="Custom selection…"
                       className="text-xs mt-1"
                     />
                   </div>
@@ -260,10 +260,10 @@ export const QuestionAnswerList: React.FC<QuestionAnswerListProps> = ({
                       onChange={(e) => onUpdateAnswer(q.id, e.target.value, false)}
                       rows={currentVal.length > 180 ? 4 : 2}
                       className="text-xs font-normal leading-relaxed resize-y"
-                      placeholder="Enter or edit truthful answer..."
+                      placeholder="Enter or edit truthful answer…"
                     />
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1">
-                      <span className="flex items-center gap-1 text-purple-600 dark:text-purple-400 font-medium">
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1">
+                      <span className="flex items-center gap-1 text-primary dark:text-primary font-medium">
                         <Sparkles className="w-3 h-3" />
                         AI synthesized with Gemini 2.5 Pro (Grounded in Resume)
                       </span>

@@ -4,7 +4,6 @@ import * as React from 'react';
 import { CareerReadinessData } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Compass, Lightbulb, ShieldCheck, Zap } from 'lucide-react';
 
 interface CareerReadinessCardProps {
   data: CareerReadinessData | null;
@@ -16,95 +15,80 @@ export function CareerReadinessCard({ data, loading }: CareerReadinessCardProps)
     return (
       <Card className="h-full">
         <CardHeader>
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Compass className="h-4 w-4 text-cyan-500" />
-            Career Readiness Index
-          </CardTitle>
-          <CardDescription>Competitive standing against active market demand</CardDescription>
+          <CardTitle>Career Readiness</CardTitle>
+          <CardDescription>Standing against active market requirements</CardDescription>
         </CardHeader>
-        <CardContent className="h-[260px] flex items-center justify-center">
-          <div className="h-full w-full bg-muted/20 animate-pulse rounded-lg" />
+        <CardContent className="space-y-4">
+          <div className="h-10 w-24 bg-muted rounded animate-pulse" />
+          <div className="grid grid-cols-2 gap-3">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-16 bg-muted rounded animate-pulse" />
+            ))}
+          </div>
         </CardContent>
       </Card>
     );
   }
 
-  const { careerReadinessScore, tier, factors, explanation, keyCompetencies } = data;
+  const safePct = (n: number | undefined) => (typeof n === 'number' && Number.isFinite(n) ? Math.round(n) : 0);
+  const { tier, factors, explanation, keyCompetencies } = data;
+  const score = safePct(data.careerReadinessScore);
 
-  const getTierVariant = (tierName: string) => {
-    if (tierName === 'Market Leader') return 'default';
-    if (tierName === 'Market Ready') return 'secondary';
-    return 'outline';
-  };
+  const metrics = [
+    { label: 'Resume quality', value: safePct(factors?.resumeQuality) },
+    { label: 'Skills alignment', value: safePct(factors?.skillsAlignment) },
+    { label: 'Experience depth', value: safePct(factors?.experienceDepth) },
+    { label: 'High-fit rate', value: safePct(factors?.marketMatchRate) },
+  ];
 
   return (
-    <Card className="h-full flex flex-col justify-between">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Compass className="h-4 w-4 text-cyan-500" />
-            Career Readiness Score
-          </CardTitle>
-          <Badge variant={getTierVariant(tier)} className="font-mono text-xs">
+    <Card className="h-full flex flex-col">
+      <CardHeader className="pb-4 flex-row items-start justify-between space-y-0 border-b border-border/70">
+        <div className="space-y-1">
+          <CardTitle>Career Readiness</CardTitle>
+          <CardDescription>Evaluated from skills, experience, and match rates</CardDescription>
+        </div>
+        {tier && (
+          <Badge variant={tier === 'Market Leader' ? 'success' : 'secondary'}>
             {tier}
           </Badge>
-        </div>
-        <CardDescription>Evaluated across skills depth, experience, and market fit rates</CardDescription>
+        )}
       </CardHeader>
 
-      <CardContent className="space-y-4 pt-1 flex-1 flex flex-col justify-between">
-        {/* Metric summary */}
-        <div className="p-3 rounded-xl bg-card/60 border border-border/70 flex items-center justify-between">
-          <div>
-            <div className="text-3xl font-extrabold font-mono tracking-tight text-foreground flex items-baseline gap-1">
-              <span>{careerReadinessScore}%</span>
-              <span className="text-xs font-normal text-cyan-500 font-sans">Readiness Rating</span>
+      <CardContent className="pt-5 flex-1 flex flex-col justify-between gap-6">
+        <div className="space-y-2">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[40px] font-semibold tracking-[-0.03em] leading-none tabular-nums text-foreground">
+              {score}
+            </span>
+            <span className="text-sm text-muted-foreground tabular-nums">/ 100</span>
+          </div>
+          {explanation && (
+            <p className="text-[13px] leading-relaxed text-muted-foreground">{explanation}</p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 border border-border rounded-md overflow-hidden divide-x divide-y divide-border/80 bg-surface-subtle/30">
+          {metrics.map((m) => (
+            <div key={m.label} className="px-4 py-3">
+              <div className="text-[11px] text-muted-foreground">{m.label}</div>
+              <div className="mt-1 text-lg font-semibold tabular-nums text-foreground">
+                {m.value}%
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-              {explanation}
-            </p>
-          </div>
-
-          <div className="h-12 w-12 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
+          ))}
         </div>
 
-        {/* 4 Pillars Breakdown */}
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="p-2 rounded-lg bg-muted/30">
-            <span className="text-[11px] text-muted-foreground block">Resume Quality</span>
-            <span className="font-mono font-bold text-foreground">{factors.resumeQuality}%</span>
-          </div>
-          <div className="p-2 rounded-lg bg-muted/30">
-            <span className="text-[11px] text-muted-foreground block">Skills Alignment</span>
-            <span className="font-mono font-bold text-foreground">{factors.skillsAlignment}%</span>
-          </div>
-          <div className="p-2 rounded-lg bg-muted/30">
-            <span className="text-[11px] text-muted-foreground block">Experience Depth</span>
-            <span className="font-mono font-bold text-foreground">{factors.experienceDepth}%</span>
-          </div>
-          <div className="p-2 rounded-lg bg-muted/30">
-            <span className="text-[11px] text-muted-foreground block">High Fit Rate</span>
-            <span className="font-mono font-bold text-foreground">{factors.marketMatchRate}%</span>
-          </div>
-        </div>
-
-        {/* Top Key Competencies */}
         {keyCompetencies && keyCompetencies.length > 0 && (
-          <div className="pt-2 border-t border-border/50 text-xs">
-            <div className="flex items-center gap-1 text-[11px] text-muted-foreground mb-1.5 font-medium">
-              <Zap className="h-3 w-3 text-amber-500" />
-              Verified Signature Strengths:
+          <div className="pt-4 border-t border-border/70 space-y-2">
+            <div className="text-[11px] font-medium text-muted-foreground">
+              Verified competencies
             </div>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {keyCompetencies.map((skill) => (
-                <span
-                  key={skill}
-                  className="px-2 py-0.5 rounded text-[10px] font-mono bg-primary/10 text-primary border border-primary/20"
-                >
+                <Badge key={skill} variant="outline" className="text-foreground/85">
                   {skill}
-                </span>
+                </Badge>
               ))}
             </div>
           </div>

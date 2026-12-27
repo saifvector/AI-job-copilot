@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { AppShell } from '@/components/layout/app-shell';
+import { PageHeader } from '@/components/common/page-header';
 import { useDeveloperStore } from '@/store/developer-store';
 import { useWebhookStore } from '@/store/webhook-store';
 import { useIntegrationStore } from '@/store/integration-store';
@@ -15,7 +17,6 @@ import {
   Layers,
   Cpu,
   BarChart3,
-  Code2,
   Copy,
   Check,
   RefreshCw,
@@ -73,13 +74,11 @@ export default function DeveloperPortalPage() {
     dismissNewKeySecret,
     fetchAnalytics,
     fetchPlugins,
-    registerPlugin,
     executePluginHook,
   } = useDeveloperStore();
 
   const {
     webhooks,
-    selectedWebhookId,
     deliveries,
     testResult,
     loading: webhooksLoading,
@@ -138,6 +137,7 @@ export default function DeveloperPortalPage() {
     fetchIntegrations();
     fetchPlugins();
     fetchAnalytics(7);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleCopy = (text: string, id: string) => {
@@ -199,72 +199,57 @@ export default function DeveloperPortalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-16">
-      {/* Header */}
-      <div className="border-b border-border/60 bg-card/40 backdrop-blur-md px-6 py-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                <Code2 className="h-5 w-5" />
-              </div>
-              <h1 className="text-3xl font-bold tracking-tight">Developer Portal</h1>
-              <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/10">
-                v1.0 Live API
-              </Badge>
-            </div>
-            <p className="text-muted-foreground text-sm max-w-2xl">
-              Build third-party integrations, ingest events via HMAC-signed webhooks, deploy modular plugins,
-              and query candidate analytics via our versioned Public API.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
+    <AppShell>
+      <PageHeader
+        title="Developer API"
+        description="Manage API credentials, HMAC-signed outbound webhooks, third-party integrations, plugins, and usage telemetry."
+        action={
+          <>
             <a
               href="http://localhost:8000/docs"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border text-sm font-medium hover:bg-muted/50 transition-colors"
+              className="inline-flex h-8 items-center gap-1.5 px-3 rounded-md border border-border bg-card text-xs font-medium text-foreground hover:bg-accent transition-colors"
             >
-              <Terminal className="h-4 w-4 text-primary" />
-              OpenAPI Swagger
-              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+              <Terminal className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              OpenAPI Docs
+              <ExternalLink className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
             </a>
-            <Button
-              onClick={() => setIsCreateKeyOpen(true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-2"
-            >
-              <Plus className="h-4 w-4" />
+            <Button size="sm" onClick={() => setIsCreateKeyOpen(true)} leftIcon={<Plus className="h-3.5 w-3.5" />}>
               Create API Key
             </Button>
-          </div>
-        </div>
+          </>
+        }
+      />
 
+      <div className="space-y-6 pb-12">
         {/* Tab Navigation */}
-        <div className="max-w-7xl mx-auto flex items-center gap-2 mt-8 border-b border-border/40 overflow-x-auto">
+        <div className="flex items-center gap-1 border-b border-border overflow-x-auto scrollbar-none">
           {[
             { id: 'keys', label: 'API Keys', icon: Key, count: apiKeys.length },
             { id: 'webhooks', label: 'Webhooks', icon: WebhookIcon, count: webhooks.length },
             { id: 'integrations', label: 'Integrations', icon: Layers, count: integrations.filter((i) => i.connected).length },
             { id: 'plugins', label: 'Plugin SDK', icon: Cpu, count: plugins.length },
-            { id: 'analytics', label: 'API Telemetry', icon: BarChart3 },
-            { id: 'explorer', label: 'API Explorer', icon: Terminal },
+            { id: 'analytics', label: 'Telemetry', icon: BarChart3 },
+            { id: 'explorer', label: 'Explorer', icon: Terminal },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id as 'keys' | 'webhooks' | 'integrations' | 'plugins' | 'analytics' | 'explorer')}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all whitespace-nowrap ${
+                className={`flex items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'border-primary text-primary bg-primary/5'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                    ? 'border-primary text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className={`h-3.5 w-3.5 ${isActive ? 'text-primary' : ''}`} aria-hidden="true" />
                 {tab.label}
                 {tab.count !== undefined && (
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${isActive ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'}`}>
+                  <span className="text-[11px] tabular-nums text-muted-foreground">
                     {tab.count}
                   </span>
                 )}
@@ -272,9 +257,8 @@ export default function DeveloperPortalPage() {
             );
           })}
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="space-y-6">
         {/* Error Alert Banner */}
         {(keysError || webhooksError || integrationsError) && (
           <div className="mb-6 p-4 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive flex items-center justify-between">
@@ -298,7 +282,7 @@ export default function DeveloperPortalPage() {
 
         {/* New API Key Secret Alert Modal */}
         {newKeySecret && (
-          <div className="mb-8 p-6 rounded-2xl border-2 border-emerald-500/40 bg-emerald-950/20 backdrop-blur-md shadow-2xl relative">
+          <div className="mb-8 p-6 rounded-2xl border-2 border-emerald-500/40 bg-emerald-950/20  shadow-2xl relative">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
@@ -371,7 +355,7 @@ export default function DeveloperPortalPage() {
             ) : (
               <div className="grid grid-cols-1 gap-4">
                 {apiKeys.map((key) => (
-                  <Card key={key.id} className="border-border/60 bg-card/30 backdrop-blur-sm hover:border-primary/40 transition-all">
+                  <Card key={key.id} className="border-border/60 bg-card/30 backdrop-blur-sm hover:border-primary/40 transition-[color,background-color,border-color,opacity,transform]">
                     <CardContent className="p-6">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-2">
@@ -596,7 +580,7 @@ export default function DeveloperPortalPage() {
                   switch (item.provider) {
                     case 'gmail':
                     case 'outlook':
-                      return <Mail className="h-5 w-5 text-blue-400" />;
+                      return <Mail className="h-5 w-5 text-info" />;
                     case 'google_calendar':
                     case 'outlook_calendar':
                       return <Calendar className="h-5 w-5 text-emerald-400" />;
@@ -605,7 +589,7 @@ export default function DeveloperPortalPage() {
                     case 'onedrive':
                       return <Cloud className="h-5 w-5 text-amber-400" />;
                     case 'slack':
-                      return <Share2 className="h-5 w-5 text-purple-400" />;
+                      return <Share2 className="h-5 w-5 text-primary" />;
                     default:
                       return <Layers className="h-5 w-5 text-primary" />;
                   }
@@ -692,7 +676,7 @@ export default function DeveloperPortalPage() {
 
             {/* Last Execution Result */}
             {lastHookResult && (
-              <div className="p-4 rounded-xl border border-border/80 bg-card/60 backdrop-blur-md">
+              <div className="p-4 rounded-xl border border-border/80 bg-card/60 ">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <Terminal className="h-4 w-4 text-primary" />
@@ -856,7 +840,7 @@ export default function DeveloperPortalPage() {
                         {analytics?.endpoint_breakdown.map((row, idx) => (
                           <tr key={idx} className="hover:bg-muted/30">
                             <td className="py-3">
-                              <Badge variant="outline" className={row.method === 'GET' ? 'text-blue-400' : 'text-emerald-400'}>
+                              <Badge variant="outline" className={row.method === 'GET' ? 'text-info' : 'text-emerald-400'}>
                                 {row.method}
                               </Badge>
                             </td>
@@ -1143,5 +1127,6 @@ export default function DeveloperPortalPage() {
         </div>
       </Modal>
     </div>
+    </AppShell>
   );
 }

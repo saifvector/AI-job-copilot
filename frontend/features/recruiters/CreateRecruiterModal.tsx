@@ -84,7 +84,7 @@ export function CreateRecruiterModal({
         </div>
 
         {formError && (
-          <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+          <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-center gap-2">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />
             <span>{formError}</span>
           </div>
@@ -93,7 +93,7 @@ export function CreateRecruiterModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">
-              Full Name <span className="text-rose-500">*</span>
+              Full Name <span className="text-destructive">*</span>
             </label>
             <Input
               value={name}
@@ -106,7 +106,7 @@ export function CreateRecruiterModal({
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">
-              Company <span className="text-rose-500">*</span>
+              Company <span className="text-destructive">*</span>
             </label>
             <Input
               value={company}
@@ -151,7 +151,7 @@ export function CreateRecruiterModal({
             <Input
               value={linkedinUrl}
               onChange={(e) => setLinkedinUrl(e.target.value)}
-              placeholder="https://linkedin.com/in/..."
+              placeholder="https://linkedin.com/in/…"
               className="text-xs h-9 bg-background/50 border-border/70"
             />
           </div>
@@ -165,7 +165,7 @@ export function CreateRecruiterModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            placeholder="How you met, specific team openings, mutual connections, or alignment notes..."
+            placeholder="How you met, specific team openings, mutual connections, or alignment notes…"
             className="w-full text-xs rounded-md border border-border/70 bg-background/50 p-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -188,7 +188,7 @@ export function CreateRecruiterModal({
             disabled={loading}
             className="text-xs h-8 bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
           >
-            {loading ? 'Adding...' : 'Add to Network'}
+            {loading ? 'Adding…' : 'Add to Network'}
           </Button>
         </div>
       </form>

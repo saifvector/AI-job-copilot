@@ -16,39 +16,39 @@ export function getScoreCategory(score: number): {
     return {
       category: 'excellent',
       label: 'Excellent Fit',
-      badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+      badgeClass: 'bg-success/100/15 text-success border-success/25',
       colorHex: '#10b981',
-      textClass: 'text-emerald-400',
-      bgClass: 'bg-emerald-500',
+      textClass: 'text-success',
+      bgClass: 'bg-success/100',
     };
   }
   if (score >= 75) {
     return {
       category: 'strong',
       label: 'Strong Fit',
-      badgeClass: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+      badgeClass: 'bg-info/15 text-info border-info/25',
       colorHex: '#3b82f6',
-      textClass: 'text-blue-400',
-      bgClass: 'bg-blue-500',
+      textClass: 'text-info',
+      bgClass: 'bg-info',
     };
   }
   if (score >= 60) {
     return {
       category: 'moderate',
       label: 'Moderate Fit',
-      badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+      badgeClass: 'bg-warning/100/15 text-warning border-warning/30',
       colorHex: '#f59e0b',
-      textClass: 'text-amber-400',
-      bgClass: 'bg-amber-500',
+      textClass: 'text-warning',
+      bgClass: 'bg-warning/100',
     };
   }
   return {
     category: 'weak',
     label: 'Weak Fit',
-    badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+    badgeClass: 'bg-destructive/100/15 text-destructive border-destructive/30',
     colorHex: '#f43f5e',
-    textClass: 'text-rose-400',
-    bgClass: 'bg-rose-500',
+    textClass: 'text-destructive',
+    bgClass: 'bg-destructive/100',
   };
 }
 
@@ -99,7 +99,7 @@ export function CircularScoreIndicator({
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             strokeLinecap="round"
-            className="transition-all duration-700 ease-out"
+            className="transition-[color,background-color,border-color,opacity,transform] duration-700 ease-out"
           />
         </svg>
         <span className={cn('absolute text-xs font-bold tracking-tight', textClass)}>
@@ -143,7 +143,7 @@ export function ScoreProgressBar({
       </div>
       <div className="h-2 w-full rounded-full bg-border/40 overflow-hidden">
         <div
-          className={cn('h-full rounded-full transition-all duration-500 ease-out', bgClass)}
+          className={cn('h-full rounded-full transition-[color,background-color,border-color,opacity,transform] duration-500 ease-out', bgClass)}
           style={{ width: `${Math.min(100, Math.max(0, rounded))}%` }}
         />
       </div>

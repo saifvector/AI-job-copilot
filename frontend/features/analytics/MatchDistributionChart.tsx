@@ -3,7 +3,6 @@
 import * as React from 'react';
 import {
   Cell,
-  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -11,12 +10,18 @@ import {
 } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { MatchDistributionData } from '@/types';
-import { PieChartIcon } from 'lucide-react';
 
 interface MatchDistributionChartProps {
   data: MatchDistributionData | null;
   loading?: boolean;
 }
+
+const MINERAL_COLORS = [
+  'hsl(var(--chart-1))',
+  'hsl(var(--chart-3))',
+  'hsl(var(--chart-2))',
+  'hsl(var(--chart-4))',
+];
 
 export function MatchDistributionChart({ data, loading }: MatchDistributionChartProps) {
   const [isMounted, setIsMounted] = React.useState(false);
@@ -28,47 +33,41 @@ export function MatchDistributionChart({ data, loading }: MatchDistributionChart
   if (loading || !isMounted || !data) {
     return (
       <Card className="h-full">
-        <CardHeader>
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <PieChartIcon className="h-4 w-4 text-primary" />
-            Match Quality Distribution
-          </CardTitle>
-          <CardDescription>Breakdown of opportunities by candidate fit tier</CardDescription>
+        <CardHeader className="border-b border-border/70">
+          <CardTitle>Match Distribution</CardTitle>
+          <CardDescription>Fit breakdown across evaluated roles</CardDescription>
         </CardHeader>
-        <CardContent className="h-[280px] flex items-center justify-center">
-          <div className="h-48 w-48 rounded-full border-4 border-dashed border-muted animate-spin" />
+        <CardContent className="p-5 flex items-center justify-center h-[260px]">
+          <div className="h-36 w-36 rounded-full bg-muted animate-pulse" />
         </CardContent>
       </Card>
     );
   }
 
-  const chartData = data.items.map((item) => ({
+  const chartData = data.items.map((item, idx) => ({
     name: item.name,
     value: item.value,
-    color: item.color,
     percentage: item.percentage,
+    color: MINERAL_COLORS[idx % MINERAL_COLORS.length],
   }));
 
   const hasData = data.total > 0;
 
   return (
-    <Card className="h-full flex flex-col justify-between">
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <PieChartIcon className="h-4 w-4 text-primary" />
-            Match Distribution
-          </CardTitle>
-          <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-            {data.total} Total Evaluated
-          </span>
+    <Card className="h-full flex flex-col">
+      <CardHeader className="flex-row items-start justify-between space-y-0 border-b border-border/70">
+        <div className="space-y-1">
+          <CardTitle>Match Distribution</CardTitle>
+          <CardDescription>Candidate fit across evaluated roles</CardDescription>
         </div>
-        <CardDescription>Candidate fit spread across analyzed job listings</CardDescription>
+        <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+          {data.total} total
+        </span>
       </CardHeader>
 
-      <CardContent className="pt-2 flex-1 flex flex-col items-center justify-center">
+      <CardContent className="p-5 flex-1 flex flex-col justify-between gap-4">
         {hasData ? (
-          <div className="w-full h-[260px]">
+          <div className="w-full h-[200px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Tooltip
@@ -76,70 +75,60 @@ export function MatchDistributionChart({ data, loading }: MatchDistributionChart
                     if (active && payload && payload.length) {
                       const item = payload[0].payload;
                       return (
-                        <div className="rounded-lg border border-border bg-background/95 p-2.5 shadow-md backdrop-blur-sm text-xs space-y-1">
-                          <p className="font-semibold text-foreground flex items-center gap-1.5">
+                        <div className="rounded-md border border-border bg-popover px-3 py-2 text-xs elevation-sheet">
+                          <div className="flex items-center gap-2 font-medium text-foreground">
                             <span
-                              className="inline-block h-2.5 w-2.5 rounded-full"
+                              className="h-2 w-2 rounded-full"
                               style={{ backgroundColor: item.color }}
                             />
-                            {item.name}
-                          </p>
-                          <p className="text-muted-foreground">
-                            {item.value} Opportunities ({item.percentage}%)
-                          </p>
+                            <span>{item.name}</span>
+                          </div>
+                          <div className="mt-0.5 text-muted-foreground tabular-nums">
+                            {item.value} roles ({item.percentage}%)
+                          </div>
                         </div>
                       );
                     }
                     return null;
                   }}
                 />
-                <Legend
-                  verticalAlign="bottom"
-                  height={36}
-                  formatter={(value) => (
-                    <span className="text-xs text-muted-foreground font-medium">{value}</span>
-                  )}
-                />
                 <Pie
                   data={chartData}
                   cx="50%"
-                  cy="45%"
-                  innerRadius={55}
-                  outerRadius={85}
-                  paddingAngle={4}
+                  cy="50%"
+                  innerRadius={52}
+                  outerRadius={78}
+                  paddingAngle={2}
                   dataKey="value"
+                  stroke="hsl(var(--card))"
+                  strokeWidth={2}
                 >
                   {chartData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} stroke="transparent" />
+                    <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
               </PieChart>
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className="py-12 text-center text-muted-foreground text-sm">
-            No matching runs completed yet. Run AI Matching to view fit distribution.
+          <div className="flex-1 flex items-center justify-center py-10 text-center text-[13px] text-muted-foreground">
+            No matching runs yet. Run AI Matching to populate distribution.
           </div>
         )}
 
-        {/* Breakdown pill badges */}
-        <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-border/50 text-center">
-          <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-[11px] text-muted-foreground block">Excellent</span>
-            <span className="text-sm font-bold text-emerald-500">{data.excellent}</span>
-          </div>
-          <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20">
-            <span className="text-[11px] text-muted-foreground block">Strong</span>
-            <span className="text-sm font-bold text-blue-500">{data.strong}</span>
-          </div>
-          <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
-            <span className="text-[11px] text-muted-foreground block">Moderate</span>
-            <span className="text-sm font-bold text-amber-500">{data.moderate}</span>
-          </div>
-          <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
-            <span className="text-[11px] text-muted-foreground block">Weak</span>
-            <span className="text-sm font-bold text-rose-500">{data.weak}</span>
-          </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-3 border-t border-border/70 text-xs">
+          {chartData.map((item) => (
+            <div key={item.name} className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-muted-foreground truncate">
+                <span
+                  className="h-2 w-2 rounded-full shrink-0"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="truncate">{item.name}</span>
+              </span>
+              <span className="font-medium tabular-nums text-foreground">{item.value}</span>
+            </div>
+          ))}
         </div>
       </CardContent>
     </Card>

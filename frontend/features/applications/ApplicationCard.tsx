@@ -67,7 +67,7 @@ export function ApplicationCard({
       draggable
       onDragStart={handleDragStart}
       onClick={() => onSelect(application.id)}
-      className="group relative bg-card/90 hover:bg-card border border-border/60 hover:border-primary/40 rounded-lg p-3.5 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer select-none"
+      className="group relative bg-card/90 hover:bg-card border border-border/60 hover:border-primary/40 rounded-lg p-3.5 shadow-sm hover:shadow-md transition-[color,background-color,border-color,opacity,transform] duration-200 cursor-pointer select-none"
     >
       {/* Top Header: Company + Source */}
       <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -112,7 +112,7 @@ export function ApplicationCard({
 
       {/* Interview Badge if scheduled */}
       {nextInterview && (
-        <div className="flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/20 text-blue-500 text-[11px] px-2 py-1 rounded mb-2 font-medium">
+        <div className="flex items-center gap-1.5 bg-info/10 border border-info/25 text-info text-[11px] px-2 py-1 rounded mb-2 font-medium">
           <Calendar className="w-3 h-3 shrink-0" />
           <span>Next: {new Date(nextInterview).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
         </div>

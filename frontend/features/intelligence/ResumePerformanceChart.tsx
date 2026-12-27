@@ -89,9 +89,9 @@ export function ResumePerformanceChart({ data, loading }: ResumePerformanceChart
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-                <Bar dataKey="applications" name="Applications" fill="#64748b" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="interviews" name="Interviews" fill="#10b981" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="responseRatePct" name="Response Rate %" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="applications" name="Applications" fill="hsl(var(--chart-5))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="interviews" name="Interviews" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="responseRatePct" name="Response Rate %" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

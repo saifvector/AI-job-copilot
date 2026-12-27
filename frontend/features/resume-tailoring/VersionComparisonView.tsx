@@ -102,7 +102,7 @@ export const VersionComparisonView: React.FC<VersionComparisonViewProps> = ({
               <button
                 key={key}
                 onClick={() => onSelectVersion(key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-[color,background-color,border-color,opacity,transform] shrink-0 ${
                   isSelected
                     ? 'bg-background text-foreground shadow-sm font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
@@ -143,11 +143,11 @@ export const VersionComparisonView: React.FC<VersionComparisonViewProps> = ({
       <div className="flex items-center gap-4 text-xs text-muted-foreground px-2">
         <span className="font-semibold text-foreground">Highlights:</span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded bg-emerald-500/80 inline-block" />
+          <span className="w-2.5 h-2.5 rounded bg-success/100/80 inline-block" />
           Targeted Keywords Matched
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded bg-blue-500/80 inline-block" />
+          <span className="w-2.5 h-2.5 rounded bg-info/80 inline-block" />
           Optimized Bullet Points
         </span>
       </div>
@@ -232,7 +232,7 @@ export const VersionComparisonView: React.FC<VersionComparisonViewProps> = ({
                   {activeVersion.label}
                 </CardTitle>
                 <div className="flex items-center gap-1.5">
-                  <Badge variant="outline" className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800 text-[11px] font-semibold">
+                  <Badge variant="outline" className="bg-success/10 bg-success/10 text-success dark:text-success border-emerald-300 border-success/30 text-[11px] font-semibold">
                     ATS Score: {Math.round(tailoredResume.atsScore)}%
                   </Badge>
                 </div>
@@ -268,7 +268,7 @@ export const VersionComparisonView: React.FC<VersionComparisonViewProps> = ({
                   {activeVersion.skills.map((group) => (
                     <div key={group.category} className="p-2.5 rounded-lg border border-border/50 bg-muted/20 space-y-1">
                       <div className="text-[11px] font-semibold text-foreground flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                        <CheckCircle2 className="w-3 h-3 text-success" />
                         {group.category}
                       </div>
                       <div className="flex flex-wrap gap-1 pt-0.5">
@@ -280,7 +280,7 @@ export const VersionComparisonView: React.FC<VersionComparisonViewProps> = ({
                               variant="outline"
                               className={`text-[11px] font-normal py-0.5 ${
                                 isMatched
-                                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800 font-medium'
+                                  ? 'bg-success/10 bg-success/10 text-success dark:text-emerald-300 border-emerald-300 border-success/30 font-medium'
                                   : 'bg-muted/40 text-muted-foreground border-border/50'
                               }`}
                             >
@@ -301,7 +301,7 @@ export const VersionComparisonView: React.FC<VersionComparisonViewProps> = ({
                     <Briefcase className="w-3.5 h-3.5 text-primary" />
                     Impact-Driven Work Experience
                   </h4>
-                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                  <span className="text-[11px] text-success dark:text-success font-medium">
                     Active Verbs + Metrics
                   </span>
                 </div>

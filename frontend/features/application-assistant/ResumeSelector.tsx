@@ -121,19 +121,19 @@ export const ResumeSelector: React.FC<ResumeSelectorProps> = ({
   }, [jobId]);
 
   return (
-    <Card className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm mb-6">
+    <Card className="border border-border bg-card shadow-sm mb-6">
       <CardHeader className="p-5 pb-3">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
+              <FileText className="w-4 h-4 text-primary dark:text-info" />
               Document Selection
             </CardTitle>
-            <CardDescription className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <CardDescription className="text-xs text-muted-foreground mt-1">
               Choose which resume version to attach and use for grounding this application draft.
             </CardDescription>
           </div>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-secondary bg-secondary text-muted-foreground text-foreground/90">
             {options.length} Versions Available
           </span>
         </div>
@@ -148,18 +148,18 @@ export const ResumeSelector: React.FC<ResumeSelectorProps> = ({
               <div
                 key={opt.id}
                 onClick={() => onSelectResume(opt.id)}
-                className={`cursor-pointer rounded-xl p-4 border transition-all relative ${
+                className={`cursor-pointer rounded-xl p-4 border transition-[color,background-color,border-color,opacity,transform] relative ${
                   isSelected
-                    ? 'border-blue-600 dark:border-blue-500 bg-blue-50/50 dark:bg-blue-950/20 shadow-sm ring-1 ring-blue-600 dark:ring-blue-500'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'border-primary border-primary bg-primary/5 bg-primary/5 shadow-sm ring-1 ring-blue-600 dark:ring-blue-500'
+                    : 'border-border bg-surface-subtle/40 bg-surface-subtle/40 hover:border-border dark:hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <div className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                       opt.type === 'Original'
-                        ? 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                        : 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400'
+                        ? 'bg-muted bg-secondary text-foreground/85 text-foreground/90'
+                        : 'bg-blue-100 dark:bg-blue-900/50 text-primary dark:text-info'
                     }`}>
                       {opt.type === 'Original' ? (
                         <FileText className="w-4 h-4" />
@@ -170,7 +170,7 @@ export const ResumeSelector: React.FC<ResumeSelectorProps> = ({
 
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                        <span className="text-sm font-semibold text-foreground">
                           {opt.label}
                         </span>
                         <Badge
@@ -181,13 +181,13 @@ export const ResumeSelector: React.FC<ResumeSelectorProps> = ({
                         </Badge>
                       </div>
 
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                      <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                         {opt.subtitle}
                       </p>
 
-                      <div className="flex items-center gap-3 mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="flex items-center gap-3 mt-2.5 text-[11px] text-muted-foreground">
                         {opt.atsScore && (
-                          <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                          <span className="flex items-center gap-1 font-medium text-success dark:text-success">
                             ATS Score: {opt.atsScore}%
                           </span>
                         )}
@@ -200,9 +200,9 @@ export const ResumeSelector: React.FC<ResumeSelectorProps> = ({
 
                   <div className="shrink-0 pt-0.5">
                     {isSelected ? (
-                      <CheckCircle2 className="w-5 h-5 text-blue-600 dark:text-blue-400 fill-blue-50 dark:fill-blue-950" />
+                      <CheckCircle2 className="w-5 h-5 text-primary dark:text-info fill-blue-50 dark:fill-blue-950" />
                     ) : (
-                      <div className="w-5 h-5 rounded-full border border-slate-300 dark:border-slate-700" />
+                      <div className="w-5 h-5 rounded-full border border-border border-border" />
                     )}
                   </div>
                 </div>
@@ -211,8 +211,8 @@ export const ResumeSelector: React.FC<ResumeSelectorProps> = ({
           })}
         </div>
 
-        <div className="mt-3.5 p-3 rounded-lg bg-slate-50 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800 flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
-          <AlertCircle className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+        <div className="mt-3.5 p-3 rounded-lg bg-surface-subtle/50 bg-surface-subtle/40 border border-border/60 border-border flex items-start gap-2 text-xs text-muted-foreground">
+          <AlertCircle className="w-4 h-4 text-info shrink-0 mt-0.5" />
           <span>
             <strong>Document Grounding:</strong> The selected resume provides the verified facts, dates, and skills used by Gemini 2.5 Pro to generate truthful application responses.
           </span>

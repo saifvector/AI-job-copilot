@@ -45,16 +45,16 @@ export function LocationDistributionChart({ data, loading }: LocationDistributio
   }
 
   const locationColors: Record<string, string> = {
-    Remote: '#10b981', // Emerald
-    Hybrid: '#3b82f6', // Blue
-    Onsite: '#8b5cf6', // Violet
+    Remote: 'hsl(var(--chart-1))', // Emerald
+    Hybrid: 'hsl(var(--chart-3))', // Blue
+    Onsite: 'hsl(var(--chart-2))', // Violet
   };
 
   const chartData = data.map((item) => ({
     type: item.type,
     count: item.count,
     percentage: item.percentage,
-    color: locationColors[item.type] || '#6b7280',
+    color: locationColors[item.type] || 'hsl(var(--chart-5))',
   }));
 
   const total = data.reduce((acc, curr) => acc + curr.count, 0);

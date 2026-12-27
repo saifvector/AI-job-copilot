@@ -21,83 +21,83 @@ export const AssistantAnalyticsHeader: React.FC<AssistantAnalyticsHeaderProps> =
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <Card className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm hover:shadow transition-shadow">
+      <Card className="border border-border bg-card shadow-sm hover:shadow transition-shadow">
         <CardContent className="p-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               Drafts Created
             </p>
-            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
+            <h3 className="text-2xl font-bold text-foreground mt-1">
               {draftsCreated}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Target job preparations
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-blue-950/60 flex items-center justify-center text-primary dark:text-info">
             <FileEdit className="w-5 h-5" />
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm hover:shadow transition-shadow">
+      <Card className="border border-border bg-card shadow-sm hover:shadow transition-shadow">
         <CardContent className="p-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               Drafts Completed
             </p>
-            <h3 className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+            <h3 className="text-2xl font-bold text-success dark:text-success mt-1">
               {draftsCompleted}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Verified & candidate-submitted
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          <div className="w-10 h-10 rounded-xl bg-success/10 dark:bg-emerald-950/60 flex items-center justify-center text-success dark:text-success">
             <CheckCircle2 className="w-5 h-5" />
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm hover:shadow transition-shadow">
+      <Card className="border border-border bg-card shadow-sm hover:shadow transition-shadow">
         <CardContent className="p-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               Avg. Completion Time
             </p>
-            <h3 className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">
+            <h3 className="text-2xl font-bold text-info dark:text-info mt-1">
               {avgTime > 0 ? `${avgTime} min` : '10 min'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               From draft to verified submission
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+          <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-info dark:text-info">
             <Clock className="w-5 h-5" />
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm hover:shadow transition-shadow">
+      <Card className="border border-border bg-card shadow-sm hover:shadow transition-shadow">
         <CardContent className="p-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               Active Readiness
             </p>
             <h3 className={`text-2xl font-bold mt-1 ${
               currentScore >= 80
-                ? 'text-emerald-600 dark:text-emerald-400'
+                ? 'text-success dark:text-success'
                 : currentScore >= 50
-                ? 'text-amber-500 dark:text-amber-400'
-                : 'text-slate-700 dark:text-slate-300'
+                ? 'text-warning dark:text-warning'
+                : 'text-foreground/85 text-foreground/90'
             }`}>
               {Math.round(currentScore)}%
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               {currentScore >= 80 ? 'Ready for review' : 'Checklist pending'}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 flex items-center justify-center text-primary dark:text-primary">
             <Award className="w-5 h-5" />
           </div>
         </CardContent>

@@ -44,7 +44,7 @@ const REPORT_TYPE_CONFIG: Record<
   APPLICATION_REPORT: {
     label: 'Application Performance',
     description: 'Comprehensive pipeline funnel, interview & offer rates, and monthly trends.',
-    badgeColor: 'bg-blue-500/10 text-blue-500 border-blue-500/30',
+    badgeColor: 'bg-info/10 text-info border-info/25',
     icon: BarChart3,
     sections: [
       'Total Applications & Active Funnel',
@@ -56,7 +56,7 @@ const REPORT_TYPE_CONFIG: Record<
   MATCH_REPORT: {
     label: 'Match Score Analysis',
     description: 'Algorithmic scoring, top opportunity matches, and skill alignment profiles.',
-    badgeColor: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
+    badgeColor: 'bg-success/10 text-success border-success/25',
     icon: Sparkles,
     sections: [
       'Overall Average Match Score & Tier Distribution',
@@ -68,7 +68,7 @@ const REPORT_TYPE_CONFIG: Record<
   SKILL_REPORT: {
     label: 'Skill Gap & Priorities',
     description: 'Market demand mapping, missing keywords, and structured learning roadmap.',
-    badgeColor: 'bg-purple-500/10 text-purple-500 border-purple-500/30',
+    badgeColor: 'bg-primary/10 text-primary border-primary/25',
     icon: Layers,
     sections: [
       'Market Frequency of High-Value Skills',
@@ -80,7 +80,7 @@ const REPORT_TYPE_CONFIG: Record<
   CAREER_REPORT: {
     label: 'Career Readiness Index',
     description: 'Holistic career benchmarking, resume strength, and market alignment index.',
-    badgeColor: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/30',
+    badgeColor: 'bg-info/10 text-info border-info/30',
     icon: CheckCircle2,
     sections: [
       'Weighted Career Readiness Composite Score',
@@ -92,7 +92,7 @@ const REPORT_TYPE_CONFIG: Record<
   RESUME_REPORT: {
     label: 'Resume Performance & ATS',
     description: 'ATS compliance checks, tailored versions audit, and keyword coverage.',
-    badgeColor: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
+    badgeColor: 'bg-warning/10 text-warning border-warning/30',
     icon: FileText,
     sections: [
       'ATS Benchmark Scoring & Keyword Density',
@@ -115,26 +115,26 @@ const FORMAT_CONFIG: Record<
   PDF: {
     label: 'PDF Document',
     icon: FileText,
-    color: 'text-rose-500',
-    badgeStyle: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
+    color: 'text-destructive',
+    badgeStyle: 'bg-destructive/10 text-destructive border-destructive/30',
   },
   CSV: {
     label: 'CSV Data File',
     icon: FileCode,
-    color: 'text-emerald-500',
-    badgeStyle: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
+    color: 'text-success',
+    badgeStyle: 'bg-success/10 text-success border-success/25',
   },
   XLSX: {
     label: 'Excel Workbook',
     icon: FileSpreadsheet,
-    color: 'text-blue-500',
-    badgeStyle: 'bg-blue-500/10 text-blue-500 border-blue-500/30',
+    color: 'text-info',
+    badgeStyle: 'bg-info/10 text-info border-info/25',
   },
   JSON: {
     label: 'JSON Object',
     icon: FileCode,
-    color: 'text-amber-500',
-    badgeStyle: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
+    color: 'text-warning',
+    badgeStyle: 'bg-warning/10 text-warning border-warning/30',
   },
 };
 
@@ -235,7 +235,7 @@ export function ReportPreviewModal({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-1">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Calendar className="h-3.5 w-3.5 text-blue-500" />
+              <Calendar className="h-3.5 w-3.5 text-info" />
               <span>Generated</span>
             </div>
             <div className="text-xs font-semibold text-foreground truncate">
@@ -245,7 +245,7 @@ export function ReportPreviewModal({
 
           <div className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-1">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <HardDrive className="h-3.5 w-3.5 text-emerald-500" />
+              <HardDrive className="h-3.5 w-3.5 text-success" />
               <span>File Size</span>
             </div>
             <div className="text-xs font-semibold text-foreground">
@@ -255,7 +255,7 @@ export function ReportPreviewModal({
 
           <div className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-1">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Download className="h-3.5 w-3.5 text-purple-500" />
+              <Download className="h-3.5 w-3.5 text-primary" />
               <span>Downloads</span>
             </div>
             <div className="text-xs font-semibold text-foreground">
@@ -265,7 +265,7 @@ export function ReportPreviewModal({
 
           <div className="p-3 rounded-lg border border-border/60 bg-muted/20 space-y-1">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Clock className="h-3.5 w-3.5 text-amber-500" />
+              <Clock className="h-3.5 w-3.5 text-warning" />
               <span>Generation</span>
             </div>
             <div className="text-xs font-semibold text-foreground">
@@ -299,7 +299,7 @@ export function ReportPreviewModal({
                 key={idx}
                 className="flex items-center gap-2 p-2.5 rounded-md border border-border/40 bg-card/60 text-xs text-foreground/90"
               >
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-success flex-shrink-0" />
                 <span className="truncate">{section}</span>
               </div>
             ))}
@@ -313,10 +313,10 @@ export function ReportPreviewModal({
             size="sm"
             onClick={handleDelete}
             disabled={isDeleting}
-            className="w-full sm:w-auto text-rose-500 hover:text-rose-600 hover:bg-rose-500/10"
+            className="w-full sm:w-auto text-destructive hover:text-destructive hover:bg-destructive/10"
           >
             <Trash2 className="h-4 w-4 mr-2" />
-            {isDeleting ? 'Deleting...' : 'Delete Artifact'}
+            {isDeleting ? 'Deleting…' : 'Delete Artifact'}
           </Button>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -331,7 +331,7 @@ export function ReportPreviewModal({
               className="flex-1 sm:flex-initial bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-sm"
             >
               <Download className="h-4 w-4 mr-2" />
-              {isDownloading ? 'Downloading...' : `Download ${report.format}`}
+              {isDownloading ? 'Downloading…' : `Download ${report.format}`}
             </Button>
           </div>
         </div>

@@ -4,9 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/common/page-header';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { useDashboardStore } from '@/store/dashboard-store';
 import { useAnalyticsStore } from '@/store/analytics-store';
 import {
@@ -17,14 +15,7 @@ import {
   SkillGapWidget,
 } from '@/features/dashboard';
 import { MatchDistributionChart } from '@/features/analytics';
-import {
-  BarChart3,
-  Compass,
-  HeartPulse,
-  RefreshCw,
-  Sparkles,
-  Target,
-} from 'lucide-react';
+import { ArrowUpRight, RefreshCw } from 'lucide-react';
 
 export default function DashboardPage() {
   const {
@@ -64,59 +55,51 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <PageHeader
-        title="Dashboard"
-        description="Comprehensive career telemetry, top job matches, profile health, and market readiness."
-        badge={
-          <Badge variant="outline" className="font-mono text-xs">
-            Phase 6 Analytics
-          </Badge>
-        }
+        title="Overview"
+        description="Live career telemetry, role match quality, profile health, and identified market skill gaps."
         action={
-          <div className="flex items-center gap-2">
+          <>
             <Button
               variant="outline"
               size="sm"
               onClick={handleRefresh}
               disabled={loading}
-              className="h-8 gap-1.5 text-xs"
+              leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />}
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Refresh Telemetry
+              Refresh
             </Button>
-            <Link
-              href="/analytics"
-              className="inline-flex items-center justify-center rounded-md text-xs font-medium h-8 px-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              <BarChart3 className="h-3.5 w-3.5 mr-1.5" />
-              Interactive Analytics
+            <Link href="/analytics">
+              <Button size="sm" rightIcon={<ArrowUpRight className="h-3.5 w-3.5" />}>
+                Analytics
+              </Button>
             </Link>
-          </div>
+          </>
         }
       />
 
       <div className="space-y-6">
-        {/* Error notification banner if any */}
         {error && (
-          <Card className="border-rose-500/20 bg-rose-500/5">
-            <CardContent className="p-4 flex items-center justify-between text-xs text-rose-500">
-              <span>{error}</span>
-              <Button variant="ghost" size="sm" onClick={handleRefresh} className="h-7 text-xs">
-                Retry
-              </Button>
-            </CardContent>
-          </Card>
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-4 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] text-destructive"
+          >
+            <span>{error}</span>
+            <Button variant="ghost" size="sm" onClick={handleRefresh}>
+              Retry
+            </Button>
+          </div>
         )}
 
-        {/* 1. Dashboard KPI Cards (7 Core Summary Cards) */}
+        {/* Unified KPI Ledger */}
         <DashboardKpiCards metrics={metrics} loading={loading} />
 
-        {/* 2. Profile Health & Career Readiness twin columns */}
+        {/* Health & Readiness */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <ProfileHealthCard data={profileHealth} loading={loading} />
           <CareerReadinessCard data={careerReadiness} loading={loading} />
         </div>
 
-        {/* 3. Match Insights (Top 10 Opportunities) */}
+        {/* Top Match Insights */}
         <MatchInsightsTable
           matches={insights}
           savedJobIds={savedJobIds}
@@ -124,56 +107,50 @@ export default function DashboardPage() {
           loading={loading}
         />
 
-        {/* 4. Match Distribution & Skill Gap Intelligence */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1">
+        {/* Distribution + Skill Gaps */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4">
             <MatchDistributionChart data={charts?.matchDistribution || null} loading={loading} />
           </div>
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-8">
             <SkillGapWidget data={skillGaps} loading={loading} />
           </div>
         </div>
 
-        {/* Workspace Quick Links banner */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-          <Link
-            href="/matching"
-            className="p-4 rounded-xl border border-border/70 bg-card/40 hover:bg-card/80 transition-colors flex items-center gap-3.5 group"
-          >
-            <div className="p-2.5 rounded-lg bg-primary/10 text-primary group-hover:scale-105 transition-transform">
-              <Target className="h-5 w-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-foreground">AI Job Matching</h4>
-              <p className="text-xs text-muted-foreground">Run batch comparisons and custom score filters</p>
-            </div>
-          </Link>
-
-          <Link
-            href="/profile-health"
-            className="p-4 rounded-xl border border-border/70 bg-card/40 hover:bg-card/80 transition-colors flex items-center gap-3.5 group"
-          >
-            <div className="p-2.5 rounded-lg bg-rose-500/10 text-rose-500 group-hover:scale-105 transition-transform">
-              <HeartPulse className="h-5 w-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-foreground">Profile Health Audit</h4>
-              <p className="text-xs text-muted-foreground">Examine 4-pillar scores and actionable checklist</p>
-            </div>
-          </Link>
-
-          <Link
-            href="/insights"
-            className="p-4 rounded-xl border border-border/70 bg-card/40 hover:bg-card/80 transition-colors flex items-center gap-3.5 group"
-          >
-            <div className="p-2.5 rounded-lg bg-cyan-500/10 text-cyan-500 group-hover:scale-105 transition-transform">
-              <Compass className="h-5 w-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-foreground">Match Insights & Gaps</h4>
-              <p className="text-xs text-muted-foreground">Inspect market skills and saved opportunities</p>
-            </div>
-          </Link>
+        {/* Quiet next-step navigation row */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 border border-border rounded-lg bg-card divide-y sm:divide-y-0 sm:divide-x divide-border overflow-hidden">
+          {[
+            {
+              href: '/matching',
+              title: 'Run AI Matching',
+              desc: 'Evaluate synced openings against your resume and filter by fit.',
+            },
+            {
+              href: '/resume/tailor',
+              title: 'Tailor Resume',
+              desc: 'Build role-specific ATS and recruiter versions with diff view.',
+            },
+            {
+              href: '/intelligence',
+              title: 'Outcome Intelligence',
+              desc: 'Record interviews, rejections, and offers to track conversion.',
+            },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group flex items-start justify-between gap-4 p-5 transition-colors hover:bg-surface-subtle/50"
+            >
+              <div className="space-y-1">
+                <div className="text-[13.5px] font-semibold text-foreground">{item.title}</div>
+                <p className="text-xs leading-relaxed text-muted-foreground">{item.desc}</p>
+              </div>
+              <ArrowUpRight
+                className="h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </Link>
+          ))}
         </div>
       </div>
     </AppShell>

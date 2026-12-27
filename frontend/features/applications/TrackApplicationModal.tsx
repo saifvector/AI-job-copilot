@@ -93,7 +93,7 @@ export function TrackApplicationModal({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by position title, company, or location..."
+              placeholder="Search by position title, company, or location…"
               className="pl-8 text-xs"
             />
           </div>
@@ -170,7 +170,7 @@ export function TrackApplicationModal({
                 type="button"
                 key={opt.value}
                 onClick={() => setStatus(opt.value)}
-                className={`py-2 px-2 text-center rounded-lg border text-xs transition-all ${
+                className={`py-2 px-2 text-center rounded-lg border text-xs transition-[color,background-color,border-color,opacity,transform] ${
                   status === opt.value
                     ? 'border-primary bg-primary/10 text-primary font-semibold ring-1 ring-primary/30'
                     : 'border-border/60 hover:border-border text-foreground hover:bg-muted/30'
@@ -192,7 +192,7 @@ export function TrackApplicationModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
-            placeholder="Recruiter contact, referral details, or target salary..."
+            placeholder="Recruiter contact, referral details, or target salary…"
             className="w-full text-xs rounded-lg border border-border/60 bg-background px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary placeholder:text-muted-foreground/60 resize-none"
           />
         </div>
@@ -203,7 +203,7 @@ export function TrackApplicationModal({
             Cancel
           </Button>
           <Button type="submit" size="sm" disabled={submitting || !selectedJob}>
-            {submitting ? 'Tracking...' : 'Track Application'}
+            {submitting ? 'Tracking…' : 'Track Application'}
           </Button>
         </div>
       </form>

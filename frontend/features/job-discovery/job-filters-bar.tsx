@@ -38,7 +38,7 @@ export function JobFiltersBar({ filters, onChange, onReset, loading = false }: J
   );
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-4 shadow-sm space-y-4">
+    <div className="rounded-2xl border border-border/60 bg-card/60  p-4 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <Filter className="h-4 w-4 text-primary" />

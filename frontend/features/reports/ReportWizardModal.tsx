@@ -42,7 +42,7 @@ const REPORT_TYPES: {
     description: 'Tracks sent applications, response rate, interview conversion rate, offer milestones, and monthly timeline.',
     icon: BarChart3,
     badge: 'Applications',
-    color: 'text-blue-500 bg-blue-500/10 border-blue-500/20',
+    color: 'text-info bg-info/10 border-info/25',
   },
   {
     id: 'MATCH_REPORT',
@@ -51,7 +51,7 @@ const REPORT_TYPES: {
     description: 'Evaluates compatibility across all discovered jobs, average match scores, score distribution, and top positions.',
     icon: Award,
     badge: 'Matches',
-    color: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
+    color: 'text-info bg-info/10 border-info/25',
   },
   {
     id: 'SKILL_REPORT',
@@ -60,7 +60,7 @@ const REPORT_TYPES: {
     description: 'Identifies missing market skills, demand frequencies, learning priorities (Docker, AWS, K8s), and sprint roadmap.',
     icon: Lightbulb,
     badge: 'Skill Gaps',
-    color: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
+    color: 'text-warning bg-warning/10 border-warning/25',
   },
   {
     id: 'CAREER_REPORT',
@@ -69,7 +69,7 @@ const REPORT_TYPES: {
     description: 'Calculates overall readiness score, resume strength, experience coverage, and high-impact career recommendations.',
     icon: Sparkles,
     badge: 'Readiness',
-    color: 'text-purple-500 bg-purple-500/10 border-purple-500/20',
+    color: 'text-primary bg-primary/10 border-primary/20',
   },
   {
     id: 'RESUME_REPORT',
@@ -78,7 +78,7 @@ const REPORT_TYPES: {
     description: 'Audits ATS optimization scores across tailored resumes, tailoring history, and keyword alignment benchmarks.',
     icon: FileText,
     badge: 'Resume',
-    color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
+    color: 'text-success bg-success/10 border-success/20',
   },
 ];
 
@@ -94,28 +94,28 @@ const FORMAT_OPTIONS: {
     label: 'Publication PDF',
     description: 'Executive document with charts, branding, and tables',
     icon: FileText,
-    color: 'text-rose-500 bg-rose-500/10 border-rose-500/20',
+    color: 'text-destructive bg-destructive/10 border-destructive/25',
   },
   {
     id: 'XLSX',
     label: 'Excel Spreadsheet',
     description: 'Multi-tab workbook: Applications, Matches, Analytics',
     icon: FileSpreadsheet,
-    color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
+    color: 'text-success bg-success/10 border-success/20',
   },
   {
     id: 'CSV',
     label: 'Raw CSV Data',
     description: 'Standard RFC 4180 format for spreadsheets & databases',
     icon: FileSpreadsheet,
-    color: 'text-blue-500 bg-blue-500/10 border-blue-500/20',
+    color: 'text-info bg-info/10 border-info/25',
   },
   {
     id: 'JSON',
     label: 'Structured JSON',
     description: 'Complete data tree for developers & programmatic tools',
     icon: FileCode,
-    color: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
+    color: 'text-warning bg-warning/10 border-warning/25',
   },
 ];
 
@@ -181,7 +181,7 @@ export function ReportWizardModal({
                 <div
                   key={type.id}
                   onClick={() => setSelectedType(type.id)}
-                  className={`relative p-3.5 rounded-xl border cursor-pointer transition-all duration-150 select-none ${
+                  className={`relative p-3.5 rounded-xl border cursor-pointer transition-[color,background-color,border-color,opacity,transform] duration-150 select-none ${
                     isSelected
                       ? 'border-primary bg-primary/5 ring-1 ring-primary/40 shadow-xs'
                       : 'border-border/60 hover:border-border hover:bg-muted/30 bg-card'
@@ -223,7 +223,7 @@ export function ReportWizardModal({
                 <div
                   key={fmt.id}
                   onClick={() => setSelectedFormat(fmt.id)}
-                  className={`p-3 rounded-xl border cursor-pointer transition-all duration-150 select-none text-center space-y-1.5 ${
+                  className={`p-3 rounded-xl border cursor-pointer transition-[color,background-color,border-color,opacity,transform] duration-150 select-none text-center space-y-1.5 ${
                     isSelected
                       ? 'border-primary bg-primary/5 ring-1 ring-primary/40 shadow-xs'
                       : 'border-border/60 hover:border-border hover:bg-muted/30 bg-card'
@@ -292,7 +292,7 @@ export function ReportWizardModal({
             {generating ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Generating...</span>
+                <span>Generating…</span>
               </>
             ) : (
               <>

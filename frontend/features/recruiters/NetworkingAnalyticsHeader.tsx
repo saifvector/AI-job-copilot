@@ -25,34 +25,34 @@ export function NetworkingAnalyticsHeader({
   const cards = [
     {
       title: 'Recruiters Contacted',
-      value: loading ? '...' : analytics?.recruitersContacted ?? 0,
+      value: loading ? '…' : analytics?.recruitersContacted ?? 0,
       subtext: `${analytics?.messagesSent ?? 0} total outreach touches`,
       icon: Users,
-      color: 'text-blue-500 bg-blue-500/10 border-blue-500/20',
+      color: 'text-info bg-info/10 border-info/25',
       badge: 'Active Network',
     },
     {
       title: 'Response Rate',
-      value: loading ? '...' : `${analytics?.responseRate ?? 0}%`,
+      value: loading ? '…' : `${analytics?.responseRate ?? 0}%`,
       subtext: `${analytics?.responsesReceived ?? 0} replies & calls logged`,
       icon: MessageSquare,
-      color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
+      color: 'text-success bg-success/10 border-success/20',
       badge: (analytics?.responseRate ?? 0) >= 30 ? 'High Traction' : 'Standard',
     },
     {
       title: 'Referral Success Rate',
-      value: loading ? '...' : `${analytics?.referralSuccessRate ?? 0}%`,
+      value: loading ? '…' : `${analytics?.referralSuccessRate ?? 0}%`,
       subtext: `${analytics?.referralsReceived ?? 0} of ${analytics?.referralsRequested ?? 0} secured`,
       icon: Award,
-      color: 'text-purple-500 bg-purple-500/10 border-purple-500/20',
+      color: 'text-primary bg-primary/10 border-primary/20',
       badge: 'Endorsements',
     },
     {
       title: 'Companies Reached',
-      value: loading ? '...' : analytics?.companiesReached ?? 0,
+      value: loading ? '…' : analytics?.companiesReached ?? 0,
       subtext: 'Unique corporate networks',
       icon: Building2,
-      color: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
+      color: 'text-warning bg-warning/10 border-warning/25',
       badge: 'Market Footprint',
     },
   ];
@@ -64,7 +64,7 @@ export function NetworkingAnalyticsHeader({
         return (
           <Card
             key={idx}
-            className="p-4 rounded-xl border border-border/60 bg-card hover:border-primary/40 transition-all shadow-sm flex flex-col justify-between"
+            className="p-4 rounded-xl border border-border/60 bg-card hover:border-primary/40 transition-[color,background-color,border-color,opacity,transform] shadow-sm flex flex-col justify-between"
           >
             <div className="flex items-start justify-between">
               <span className="text-xs font-medium text-muted-foreground">

@@ -21,10 +21,10 @@ const REFERRAL_STATUSES: {
   label: string;
   color: string;
 }[] = [
-  { status: 'Requested', label: 'Requested', color: 'bg-blue-500/10 text-blue-400 border-blue-500/30' },
-  { status: 'Pending', label: 'Pending Review', color: 'bg-amber-500/10 text-amber-400 border-amber-500/30' },
-  { status: 'Received', label: 'Received / Endorsed', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' },
-  { status: 'Declined', label: 'Declined', color: 'bg-rose-500/10 text-rose-400 border-rose-500/30' },
+  { status: 'Requested', label: 'Requested', color: 'bg-info/10 text-info border-info/25' },
+  { status: 'Pending', label: 'Pending Review', color: 'bg-warning/10 text-warning border-warning/30' },
+  { status: 'Received', label: 'Received / Endorsed', color: 'bg-success/10 text-success border-success/25' },
+  { status: 'Declined', label: 'Declined', color: 'bg-destructive/10 text-destructive border-destructive/30' },
 ];
 
 export function AddReferralModal({
@@ -88,7 +88,7 @@ export function AddReferralModal({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-xs text-muted-foreground">Referral contact:</span>
-              <Badge variant="outline" className="text-xs font-semibold text-purple-400 border-purple-500/30 bg-purple-500/10">
+              <Badge variant="outline" className="text-xs font-semibold text-primary border-primary/25 bg-primary/10">
                 {recruiter.name}
               </Badge>
             </div>
@@ -99,7 +99,7 @@ export function AddReferralModal({
         </div>
 
         {formError && (
-          <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+          <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-center gap-2">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />
             <span>{formError}</span>
           </div>
@@ -108,7 +108,7 @@ export function AddReferralModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">
-              Company <span className="text-rose-500">*</span>
+              Company <span className="text-destructive">*</span>
             </label>
             <Input
               value={company}
@@ -121,7 +121,7 @@ export function AddReferralModal({
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">
-              Role / Target Position <span className="text-rose-500">*</span>
+              Role / Target Position <span className="text-destructive">*</span>
             </label>
             <Input
               value={role}
@@ -146,7 +146,7 @@ export function AddReferralModal({
                   type="button"
                   key={s.status}
                   onClick={() => setStatus(s.status)}
-                  className={`p-2 rounded-lg border text-xs font-medium transition-all text-left ${
+                  className={`p-2 rounded-lg border text-xs font-medium transition-[color,background-color,border-color,opacity,transform] text-left ${
                     isSelected
                       ? `${s.color} ring-1 ring-purple-500/40 font-semibold shadow-sm`
                       : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
@@ -168,7 +168,7 @@ export function AddReferralModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            placeholder="Internal requisition ID (e.g. REQ-9901), referral confirmation code, or link to job description..."
+            placeholder="Internal requisition ID (e.g. REQ-9901), referral confirmation code, or link to job description…"
             className="w-full text-xs rounded-md border border-border/70 bg-background/50 p-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -191,7 +191,7 @@ export function AddReferralModal({
             disabled={loading}
             className="text-xs h-8 bg-purple-600 hover:bg-purple-700 text-white font-medium"
           >
-            {loading ? 'Saving...' : 'Track Referral'}
+            {loading ? 'Saving…' : 'Track Referral'}
           </Button>
         </div>
       </form>

@@ -18,10 +18,10 @@ export const ATSScoreCard: React.FC<ATSScoreCardProps> = ({
   className = '',
 }) => {
   const getScoreColor = (val: number) => {
-    if (val >= 85) return 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800';
-    if (val >= 70) return 'text-blue-500 bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800';
-    if (val >= 55) return 'text-amber-500 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800';
-    return 'text-rose-500 bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800';
+    if (val >= 85) return 'text-success bg-success/10 dark:bg-emerald-950/30 border-success/25 border-success/30';
+    if (val >= 70) return 'text-info bg-primary/10 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800';
+    if (val >= 55) return 'text-warning bg-warning/10 dark:bg-amber-950/30 border-warning/25 dark:border-amber-800';
+    return 'text-destructive bg-destructive/10 dark:bg-rose-950/30 border-destructive/25 dark:border-rose-800';
   };
 
   const getScoreLabel = (val: number) => {
@@ -89,8 +89,8 @@ export const ATSScoreCard: React.FC<ATSScoreCardProps> = ({
                   </div>
                   <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        f.score >= 80 ? 'bg-emerald-500' : f.score >= 65 ? 'bg-blue-500' : 'bg-amber-500'
+                      className={`h-full rounded-full transition-[color,background-color,border-color,opacity,transform] duration-500 ${
+                        f.score >= 80 ? 'bg-success/100' : f.score >= 65 ? 'bg-info' : 'bg-warning/100'
                       }`}
                       style={{ width: `${Math.min(100, Math.max(0, f.score))}%` }}
                     />
@@ -111,9 +111,9 @@ export const ATSScoreCard: React.FC<ATSScoreCardProps> = ({
               {breakdown.suggestions.map((suggestion, idx) => (
                 <li key={idx} className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
                   {score >= 80 ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
                   ) : (
-                    <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" />
                   )}
                   <span>{suggestion}</span>
                 </li>

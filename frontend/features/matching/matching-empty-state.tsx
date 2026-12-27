@@ -45,10 +45,10 @@ export function MatchingEmptyState({ isFiltered = false }: MatchingEmptyStatePro
         variant="default"
         onClick={() => runMatching({ limit: 500 })}
         disabled={runningMatch}
-        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md text-xs px-5 h-9"
+        className="bg-primary hover:opacity-92 text-white shadow-md text-xs px-5 h-9"
       >
         <Sparkles className={`mr-2 h-4 w-4 ${runningMatch ? 'animate-spin' : ''}`} />
-        {runningMatch ? 'Evaluating 500+ Jobs...' : 'Trigger AI Job Matching'}
+        {runningMatch ? 'Evaluating 500+ Jobs…' : 'Trigger AI Job Matching'}
       </Button>
     </div>
   );
