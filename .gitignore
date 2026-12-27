@@ -70,7 +70,8 @@ pgdata/
 docker/data/
 
 # Storage, Uploads & Logs
-storage/
+/storage/
+/backend/storage/
 backend/uploads/*
 !backend/uploads/.gitkeep
 *.log
