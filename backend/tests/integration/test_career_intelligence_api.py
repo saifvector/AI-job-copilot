@@ -42,7 +42,9 @@ async def test_career_intelligence_api_endpoints(client: AsyncClient, db_session
     db_session.add(app)
     await db_session.commit()
 
-    headers = {"X-User-Id": str(user_id)}
+    from core.security.tokens import TokenService
+    token, _, _ = TokenService.create_access_token(user_id=user_id, role="candidate")
+    headers = {"Authorization": f"Bearer {token}"}
 
     # 1. Record an Outcome Event via POST /api/v1/intelligence/outcomes
     record_res = await client.post(

@@ -1,7 +1,7 @@
 import uuid
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from core.dependencies import get_job_service
+from core.dependencies import get_authenticated_user_id, get_job_service
 from schemas.common import ApiResponse
 from schemas.job import (
     JobFilterParams,
@@ -90,6 +90,7 @@ async def search_jobs(
 )
 async def sync_jobs(
     payload: Optional[JobSyncRequest] = None,
+    _user_id: uuid.UUID = Depends(get_authenticated_user_id),
     job_service: JobService = Depends(get_job_service),
 ) -> ApiResponse[JobSyncResponse]:
     source = payload.source if payload else None

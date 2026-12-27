@@ -1,5 +1,10 @@
 from models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from models.user import UserModel
+from models.auth import (
+    UserSessionModel,
+    EmailVerificationTokenModel,
+    PasswordResetTokenModel,
+)
 from models.profile import ProfileModel
 from models.resume import ResumeModel
 from models.skill import SkillModel
@@ -42,6 +47,9 @@ __all__ = [
     "TimestampMixin",
     "UUIDPrimaryKeyMixin",
     "UserModel",
+    "UserSessionModel",
+    "EmailVerificationTokenModel",
+    "PasswordResetTokenModel",
     "ProfileModel",
     "ResumeModel",
     "SkillModel",

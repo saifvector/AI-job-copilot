@@ -65,10 +65,14 @@ async def test_system_metrics_and_ai_costs(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_auth_token_issuance_and_refresh(client: AsyncClient):
-    # 1. POST /api/v1/auth/token
-    token_res = await client.post("/api/v1/auth/token")
-    assert token_res.status_code == 200
+async def test_auth_token_issuance_and_refresh(unauth_client: AsyncClient):
+    from tests.conftest import DEMO_USER_EMAIL, DEMO_USER_PASSWORD
+    # 1. POST /api/v1/auth/token with real email & password
+    token_res = await unauth_client.post(
+        "/api/v1/auth/token",
+        json={"email": DEMO_USER_EMAIL, "password": DEMO_USER_PASSWORD},
+    )
+    assert token_res.status_code == 200, token_res.text
     tokens = token_res.json()
     assert "access_token" in tokens
     assert "refresh_token" in tokens
@@ -76,7 +80,7 @@ async def test_auth_token_issuance_and_refresh(client: AsyncClient):
     refresh_token = tokens["refresh_token"]
 
     # 2. GET /api/v1/auth/session with Bearer token
-    session_res = await client.get(
+    session_res = await unauth_client.get(
         "/api/v1/auth/session",
         headers={"Authorization": f"Bearer {access_token}"},
     )
@@ -84,22 +88,30 @@ async def test_auth_token_issuance_and_refresh(client: AsyncClient):
     session_data = session_res.json()
     assert session_data["role"] == "candidate"
 
-    # 3. POST /api/v1/auth/refresh
-    refresh_res = await client.post(
+    # 3. POST /api/v1/auth/refresh (rotates session cookie/token)
+    refresh_res = await unauth_client.post(
         "/api/v1/auth/refresh",
         json={"refresh_token": refresh_token},
-    )
-    assert refresh_res.status_code == 200
-    new_tokens = refresh_res.json()
-    assert new_tokens["access_token"] != access_token
-
-    # 4. POST /api/v1/auth/revoke
-    revoke_res = await client.post(
-        "/api/v1/auth/revoke",
-        json={"token": access_token, "revoke_all_sessions": False},
         headers={"Authorization": f"Bearer {access_token}"},
     )
-    assert revoke_res.status_code == 200
+    assert refresh_res.status_code == 200, refresh_res.text
+
+    # Old access token bound to rotated session must now be rejected
+    stale_res = await unauth_client.get(
+        "/api/v1/auth/session",
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    assert stale_res.status_code == 401
+
+    # 4. POST /api/v1/auth/revoke using the newly rotated session cookie
+    from core.config import settings
+    csrf = unauth_client.cookies.get(settings.CSRF_COOKIE_NAME, "")
+    revoke_res = await unauth_client.post(
+        "/api/v1/auth/revoke",
+        json={"revoke_all_sessions": False},
+        headers={"X-CSRF-Token": csrf} if csrf else {},
+    )
+    assert revoke_res.status_code == 200, revoke_res.text
 
 
 @pytest.mark.asyncio
@@ -113,24 +125,47 @@ async def test_audit_logs_query(client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_backups_api_workflow(client: AsyncClient):
+async def test_backups_api_workflow(client: AsyncClient, db_session):
+    from core.security.tokens import TokenService
+    from models.user import UserModel
+
+    # Candidate role must be forbidden from backup operations
+    forbidden_res = await client.get("/api/v1/system/backups")
+    assert forbidden_res.status_code == 403
+
+    # Provision admin user and authenticate
+    admin_id = uuid.uuid4()
+    admin = UserModel(
+        id=admin_id,
+        name="Admin Tester",
+        email=f"admin_{uuid.uuid4().hex[:8]}@example.com",
+        role="admin",
+        is_active=True,
+        is_verified=True,
+    )
+    db_session.add(admin)
+    await db_session.commit()
+    admin_token, _, _ = TokenService.create_access_token(user_id=admin_id, role="admin")
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+
     # 1. Create backup
     create_res = await client.post(
         "/api/v1/system/backups/create",
         json={"backup_type": "api_test", "notes": "API test backup"},
+        headers=admin_headers,
     )
     assert create_res.status_code == 201
     manifest = create_res.json()
     backup_id = manifest["backup_id"]
 
     # 2. List backups
-    list_res = await client.get("/api/v1/system/backups")
+    list_res = await client.get("/api/v1/system/backups", headers=admin_headers)
     assert list_res.status_code == 200
     backups = list_res.json()["backups"]
     assert any(b["backup_id"] == backup_id for b in backups)
 
     # 3. Validate backup
-    val_res = await client.post(f"/api/v1/system/backups/validate?backup_id={backup_id}")
+    val_res = await client.post(f"/api/v1/system/backups/validate?backup_id={backup_id}", headers=admin_headers)
     assert val_res.status_code == 200
     assert val_res.json()["is_valid"] is True
 
@@ -138,6 +173,7 @@ async def test_backups_api_workflow(client: AsyncClient):
     restore_res = await client.post(
         "/api/v1/system/backups/restore",
         json={"backup_id": backup_id, "dry_run": True, "confirm": False},
+        headers=admin_headers,
     )
     assert restore_res.status_code == 200
     assert restore_res.json()["dry_run"] is True

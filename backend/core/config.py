@@ -1,6 +1,6 @@
 from functools import lru_cache
-from typing import List, Literal, Union
-from pydantic import AnyHttpUrl, Field, field_validator
+from typing import List, Literal, Optional, Union
+from pydantic import AnyHttpUrl, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,13 +28,62 @@ class Settings(BaseSettings):
     # Security
     SECRET_KEY: str = Field(
         default="development-insecure-secret-key-at-least-32-chars-long",
-        description="Secret key for cryptographical signatures"
+        description="Secret key for cryptographical signatures (must be overridden in production)"
     )
     ALLOWED_HOSTS: List[str] = ["*"]
     CORS_ORIGINS: List[Union[str, AnyHttpUrl]] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
+
+    # Authentication & Session Cookies
+    ACCESS_COOKIE_NAME: str = "ajc_access_token"
+    REFRESH_COOKIE_NAME: str = "ajc_refresh_token"
+    CSRF_COOKIE_NAME: str = "csrftoken"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    COOKIE_SECURE: Optional[bool] = Field(
+        default=None,
+        description="Force Secure cookie flag. Defaults to True in production/staging, False in dev/test."
+    )
+    COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
+    COOKIE_DOMAIN: Optional[str] = None
+    EMAIL_VERIFICATION_EXPIRE_HOURS: int = 24
+    PASSWORD_RESET_EXPIRE_MINUTES: int = 30
+    LOGIN_LOCKOUT_THRESHOLD: int = 5
+    LOGIN_LOCKOUT_MINUTES: int = 15
+    AUTH_RATE_LIMIT_PER_MINUTE: int = 15
+    REQUIRE_VERIFIED_EMAIL_FOR_LOGIN: bool = False
+
+    # Outbound Email (SMTP) for real verification & password reset links
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_USE_TLS: bool = True
+    SMTP_USE_SSL: bool = False
+    EMAIL_FROM: str = "noreply@localhost"
+    FRONTEND_URL: str = "http://localhost:3000"
+
+    @property
+    def effective_cookie_secure(self) -> bool:
+        if self.COOKIE_SECURE is not None:
+            return self.COOKIE_SECURE
+        return self.ENVIRONMENT in ("production", "staging")
+
+    @property
+    def smtp_configured(self) -> bool:
+        return bool(self.SMTP_HOST and self.EMAIL_FROM)
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        if self.ENVIRONMENT == "production":
+            insecure_markers = ("development-insecure", "change-me", "supersecret")
+            if len(self.SECRET_KEY) < 32 or any(m in self.SECRET_KEY.lower() for m in insecure_markers):
+                raise ValueError(
+                    "SECRET_KEY must be a strong, unique secret (>= 32 chars) in production."
+                )
+        return self
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

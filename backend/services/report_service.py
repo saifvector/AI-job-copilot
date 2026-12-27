@@ -151,12 +151,17 @@ class ReportService:
 
         title = data.get("title", f"{report_type.replace('_', ' ').title()}")
 
-        # 2. Determine file paths
+        # 2. Determine isolated per-user file paths with unguessable UUID key
         timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         slug_title = "".join(c if c.isalnum() else "_" for c in title.lower())[:30]
         file_ext = export_format.lower()
         file_name = f"{slug_title}_{timestamp_str}.{file_ext}"
-        output_path = os.path.join(self.storage_dir, file_name)
+        user_dir = os.path.join(self.storage_dir, str(user_id))
+        os.makedirs(user_dir, exist_ok=True)
+        stored_name = f"{uuid.uuid4()}.{file_ext}"
+        output_path = os.path.realpath(os.path.join(user_dir, stored_name))
+        if not output_path.startswith(os.path.realpath(user_dir)):
+            raise ValueError("Invalid report output path.")
 
         # 3. Invoke Export Engine
         if export_format == "PDF":

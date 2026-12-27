@@ -125,12 +125,13 @@ class ApplicationService:
         application_id: Union[uuid.UUID, str],
         new_status: str,
         notes: Optional[str] = None,
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> ApplicationResponse:
         """
         Transition application pipeline status and record chronological event.
         """
         app = await self.application_repo.findById(application_id)
-        if not app:
+        if not app or (user_id is not None and app.user_id != uuid.UUID(str(user_id))):
             raise NotFoundException("Application", str(application_id))
 
         status_normalized = new_status.upper()
@@ -175,10 +176,11 @@ class ApplicationService:
         self,
         application_id: Union[uuid.UUID, str],
         request: ApplicationEventCreateRequest,
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> ApplicationEventResponse:
         """Add custom timeline event or milestone."""
         app = await self.application_repo.findById(application_id)
-        if not app:
+        if not app or (user_id is not None and app.user_id != uuid.UUID(str(user_id))):
             raise NotFoundException("Application", str(application_id))
 
         now = datetime.now(timezone.utc)
@@ -197,13 +199,14 @@ class ApplicationService:
         self,
         application_id: Union[uuid.UUID, str],
         request: InterviewCreateRequest,
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> InterviewResponse:
         """
         Schedule an interview round, update status to INTERVIEW if appropriate,
         and log timeline event.
         """
         app = await self.application_repo.findById(application_id)
-        if not app:
+        if not app or (user_id is not None and app.user_id != uuid.UUID(str(user_id))):
             raise NotFoundException("Application", str(application_id))
 
         now = datetime.now(timezone.utc)
@@ -245,10 +248,11 @@ class ApplicationService:
         self,
         application_id: Union[uuid.UUID, str],
         notes: str,
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> ApplicationResponse:
         """Update candidate notes on an application."""
         app = await self.application_repo.findById(application_id)
-        if not app:
+        if not app or (user_id is not None and app.user_id != uuid.UUID(str(user_id))):
             raise NotFoundException("Application", str(application_id))
 
         now = datetime.now(timezone.utc)
@@ -271,10 +275,11 @@ class ApplicationService:
     async def get_application_by_id(
         self,
         application_id: Union[uuid.UUID, str],
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> ApplicationResponse:
         """Fetch single application with complete history."""
         app = await self.application_repo.findById(application_id)
-        if not app:
+        if not app or (user_id is not None and app.user_id != uuid.UUID(str(user_id))):
             raise NotFoundException("Application", str(application_id))
         return self._map_to_response(app)
 
@@ -394,10 +399,11 @@ class ApplicationService:
     async def delete_application(
         self,
         application_id: Union[uuid.UUID, str],
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> bool:
         """Delete an application record and cascaded events."""
         app = await self.application_repo.findById(application_id)
-        if not app:
+        if not app or (user_id is not None and app.user_id != uuid.UUID(str(user_id))):
             raise NotFoundException("Application", str(application_id))
         await self.application_repo.delete(app.id)
         return True

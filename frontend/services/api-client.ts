@@ -109,6 +109,74 @@ import {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  role: string;
+  is_active: boolean;
+  is_verified: boolean;
+  email_verified_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuthActionResponse {
+  success: boolean;
+  message: string;
+  email_delivery_status?: string | null;
+  user?: AuthUser | null;
+}
+
+export interface ActiveSessionItem {
+  id: string;
+  ip_address?: string | null;
+  user_agent?: string | null;
+  created_at: string;
+  last_used_at: string;
+  expires_at: string;
+  revoked_at?: string | null;
+  is_current: boolean;
+  is_active: boolean;
+}
+
+export interface ActiveSessionsResponse {
+  sessions: ActiveSessionItem[];
+  total_active: number;
+}
+
+function getCsrfToken(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+let inflightRefresh: Promise<boolean> | null = null;
+
+async function trySilentRefresh(): Promise<boolean> {
+  if (inflightRefresh) return inflightRefresh;
+  inflightRefresh = (async () => {
+    try {
+      const csrf = getCsrfToken();
+      const headers: Record<string, string> = { Accept: 'application/json' };
+      if (csrf) headers['X-CSRF-Token'] = csrf;
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+      });
+      return res.ok;
+    } catch {
+      return false;
+    } finally {
+      inflightRefresh = null;
+    }
+  })();
+  return inflightRefresh;
+}
+
 class ApiClientError extends Error {
   public code: string;
   public status: number;
@@ -125,11 +193,13 @@ class ApiClientError extends Error {
 
 interface RequestOptions extends RequestInit {
   timeoutMs?: number;
+  _retried?: boolean;
 }
 
 async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { timeoutMs = 10000, headers, ...restOptions } = options;
+  const { timeoutMs = 10000, headers, _retried = false, ...restOptions } = options;
   const url = `${API_BASE_URL}${endpoint}`;
+  const method = (restOptions.method || 'GET').toUpperCase();
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -138,10 +208,17 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
     'Content-Type': 'application/json',
     Accept: 'application/json',
   };
+  if (MUTATING_METHODS.has(method)) {
+    const csrf = getCsrfToken();
+    if (csrf) {
+      defaultHeaders['X-CSRF-Token'] = csrf;
+    }
+  }
 
   try {
     const response = await fetch(url, {
       ...restOptions,
+      credentials: 'include',
       headers: {
         ...defaultHeaders,
         ...headers,
@@ -150,6 +227,18 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
     });
 
     clearTimeout(timeoutId);
+
+    // Attempt single-flight session refresh on 401 for non-auth endpoints
+    if (
+      response.status === 401 &&
+      !_retried &&
+      !endpoint.startsWith('/api/v1/auth/')
+    ) {
+      const refreshed = await trySilentRefresh();
+      if (refreshed) {
+        return request<T>(endpoint, { ...options, _retried: true });
+      }
+    }
 
     // Parse JSON safely
     const data = await response.json().catch(() => null);
@@ -178,6 +267,120 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
 }
 
 export const apiClient = {
+  // ============================================================================
+  // Authentication, Sessions & Account Lifecycle
+  // ============================================================================
+  register: async (payload: {
+    name: string;
+    email: string;
+    password: string;
+    confirm_password: string;
+  }): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  login: async (payload: { email: string; password: string }): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  logout: async (): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/logout', { method: 'POST' });
+  },
+
+  logoutAll: async (): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/logout-all', { method: 'POST' });
+  },
+
+  getMe: async (): Promise<AuthUser> => {
+    return request<AuthUser>('/api/v1/auth/me');
+  },
+
+  verifyEmail: async (token: string): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    });
+  },
+
+  resendVerification: async (email: string): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/resend-verification', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  forgotPassword: async (email: string): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  resetPassword: async (payload: {
+    token: string;
+    new_password: string;
+    confirm_password: string;
+  }): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  changePassword: async (payload: {
+    current_password: string;
+    new_password: string;
+    confirm_password: string;
+  }): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getSessions: async (): Promise<ActiveSessionsResponse> => {
+    return request<ActiveSessionsResponse>('/api/v1/auth/sessions');
+  },
+
+  revokeSession: async (sessionId: string): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>(`/api/v1/auth/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  exportAccountData: async (): Promise<{ blob: Blob; filename: string }> => {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/export`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      throw new ApiClientError(
+        data?.error?.message || data?.detail || `Export failed with HTTP ${response.status}`,
+        response.status
+      );
+    }
+    const disposition = response.headers.get('content-disposition');
+    let filename = 'meridian-account-export.json';
+    if (disposition && disposition.includes('filename=')) {
+      const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+      if (match && match[1]) filename = match[1].replace(/['"]/g, '');
+    }
+    return { blob: await response.blob(), filename };
+  },
+
+  deleteAccount: async (payload: { password: string; confirm_text: string }): Promise<AuthActionResponse> => {
+    return request<AuthActionResponse>('/api/v1/auth/account', {
+      method: 'DELETE',
+      body: JSON.stringify(payload),
+    });
+  },
   // Direct GET /health check
   checkRootHealth: async (): Promise<{ status: string }> => {
     return request<{ status: string }>('/health');
@@ -232,7 +435,12 @@ export const apiClient = {
       formData.append('file', file);
 
       xhr.open('POST', url, true);
+      xhr.withCredentials = true;
       xhr.setRequestHeader('Accept', 'application/json');
+      const csrf = getCsrfToken();
+      if (csrf) {
+        xhr.setRequestHeader('X-CSRF-Token', csrf);
+      }
 
       if (onProgress && xhr.upload) {
         xhr.upload.onprogress = (event) => {
@@ -290,6 +498,7 @@ export const apiClient = {
     const url = `${API_BASE_URL}/api/v1/resume/download`;
     const response = await fetch(url, {
       method: 'GET',
+      credentials: 'include',
     });
 
     if (!response.ok) {
@@ -495,6 +704,7 @@ export const apiClient = {
     const url = `${API_BASE_URL}/api/v1/resume/tailored/${encodeURIComponent(id)}/export?format=${format}&version=${version}`;
     const response = await fetch(url, {
       method: 'GET',
+      credentials: 'include',
     });
 
     if (!response.ok) {

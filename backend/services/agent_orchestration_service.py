@@ -241,12 +241,12 @@ class AgentOrchestrationService:
     async def get_task(self, task_id: uuid.UUID) -> Optional[AgentTaskModel]:
         return await self.task_repo.get_by_id(task_id)
 
-    async def retry_task(self, task_id: uuid.UUID) -> Optional[AgentTaskModel]:
+    async def retry_task(self, task_id: uuid.UUID, dispatch_async: bool = False) -> Optional[AgentTaskModel]:
         task = await self.task_repo.increment_retry(task_id)
         if task:
             await self.session.commit()
-            # Dispatch asynchronous run
-            asyncio.create_task(self.run_task(task.id))
+            if dispatch_async:
+                asyncio.create_task(self.run_task(task.id))
         return task
 
     async def cancel_task(self, task_id: uuid.UUID) -> Optional[AgentTaskModel]:

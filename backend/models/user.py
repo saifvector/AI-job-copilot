@@ -1,6 +1,7 @@
 import uuid
+from datetime import datetime
 from typing import List, Optional, TYPE_CHECKING
-from sqlalchemy import String, Index
+from sqlalchemy import Boolean, DateTime, Integer, String, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
@@ -32,6 +33,11 @@ if TYPE_CHECKING:
     from models.resume_performance import ResumePerformanceModel
     from models.skill_impact import SkillImpactModel
     from models.career_intelligence_snapshot import CareerIntelligenceSnapshotModel
+    from models.auth import (
+        UserSessionModel,
+        EmailVerificationTokenModel,
+        PasswordResetTokenModel,
+    )
 
 
 
@@ -45,6 +51,37 @@ class UserModel(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     phone: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+
+    # Authentication & Account Security Fields
+    # Nullable for legacy/quarantined pre-auth accounts (cannot log in until password set)
+    password_hash: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    role: Mapped[str] = mapped_column(String(32), default="candidate", nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    email_verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    locked_until: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    password_changed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Authentication & Session Relationships
+    sessions: Mapped[List["UserSessionModel"]] = relationship(
+        "UserSessionModel",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select",
+    )
+    email_verification_tokens: Mapped[List["EmailVerificationTokenModel"]] = relationship(
+        "EmailVerificationTokenModel",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select",
+    )
+    password_reset_tokens: Mapped[List["PasswordResetTokenModel"]] = relationship(
+        "PasswordResetTokenModel",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select",
+    )
 
     # 1-to-1 Relationship with ProfileModel
     profile: Mapped[Optional["ProfileModel"]] = relationship(

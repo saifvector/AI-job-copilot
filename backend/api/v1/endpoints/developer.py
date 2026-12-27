@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.dependencies import get_authenticated_user_id, get_db
+from core.dependencies import get_authenticated_user_id, get_db, require_admin_user
 from core.security.api_keys import ApiKeyService
 from integrations.manager import IntegrationManager
 from plugins.sdk import BasePlugin, PluginManifest, PluginRegistry
@@ -212,7 +212,9 @@ async def sync_integration(
 # --- Plugin SDK & Ecosystem ---
 
 @router.get("/plugins", response_model=PluginListResponse)
-async def list_plugins():
+async def list_plugins(
+    _user_id: uuid.UUID = Depends(get_authenticated_user_id),
+):
     """List all installed third-party plugins in the platform runtime."""
     registry = PluginRegistry()
     manifests = registry.list_plugins()
@@ -220,7 +222,10 @@ async def list_plugins():
 
 
 @router.post("/plugins/register", response_model=PluginManifestResponse)
-async def register_plugin(body: PluginRegisterRequest):
+async def register_plugin(
+    body: PluginRegisterRequest,
+    _admin_id: uuid.UUID = Depends(require_admin_user),
+):
     """Register a custom community plugin into the runtime."""
     registry = PluginRegistry()
     manifest = PluginManifest(
@@ -248,6 +253,7 @@ async def register_plugin(body: PluginRegisterRequest):
 async def execute_plugin_hook(
     plugin_id: str,
     body: PluginExecuteHookRequest,
+    _admin_id: uuid.UUID = Depends(require_admin_user),
 ):
     """Execute a specific plugin hook."""
     registry = PluginRegistry()

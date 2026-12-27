@@ -2,17 +2,34 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Menu, Search, ChevronRight } from 'lucide-react';
 import { Sidebar } from './sidebar';
 import { CommandPalette } from './command-palette';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { ROUTE_LABELS } from '@/lib/constants';
+import { useAuthStore } from '@/store/auth-store';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { isAuthenticated, initialized, fetchMe } = useAuthStore();
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
   const [commandOpen, setCommandOpen] = React.useState(false);
+
+  // Verify live backend session before revealing private workspace content
+  React.useEffect(() => {
+    let mounted = true;
+    fetchMe().then((me) => {
+      if (mounted && !me) {
+        const next = encodeURIComponent(pathname || '/dashboard');
+        router.replace(`/login?next=${next}`);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [fetchMe, pathname, router]);
 
   // Global Cmd/Ctrl+K shortcut
   React.useEffect(() => {
@@ -34,6 +51,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       .find((key) => pathname.startsWith(key));
     return matched ? ROUTE_LABELS[matched] : { label: 'Workspace' };
   }, [pathname]);
+
+  if (!initialized || !isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground text-[13px]">
+        Verifying session…
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex bg-background text-foreground">

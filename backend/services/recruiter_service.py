@@ -62,10 +62,11 @@ class RecruiterService:
         self,
         recruiter_id: Union[uuid.UUID, str],
         payload: RecruiterUpdateRequest,
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> Optional[RecruiterResponse]:
         """Update existing recruiter details."""
         recruiter = await self.repo.findById(recruiter_id, eager=True)
-        if not recruiter:
+        if not recruiter or (user_id is not None and recruiter.user_id != uuid.UUID(str(user_id))):
             return None
 
         update_data: Dict[str, Any] = {}
@@ -88,10 +89,11 @@ class RecruiterService:
     async def getRecruiter(
         self,
         recruiter_id: Union[uuid.UUID, str],
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> Optional[RecruiterDetailResponse]:
         """Fetch recruiter by ID with full interaction and referral history."""
         recruiter = await self.repo.findById(recruiter_id, eager=True)
-        if not recruiter:
+        if not recruiter or (user_id is not None and recruiter.user_id != uuid.UUID(str(user_id))):
             return None
         return self._map_to_detail_response(recruiter)
 
@@ -128,10 +130,11 @@ class RecruiterService:
     async def deleteRecruiter(
         self,
         recruiter_id: Union[uuid.UUID, str],
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> bool:
         """Delete recruiter record and cascades."""
         recruiter = await self.repo.findById(recruiter_id, eager=False)
-        if not recruiter:
+        if not recruiter or (user_id is not None and recruiter.user_id != uuid.UUID(str(user_id))):
             return False
         return await self.repo.delete(recruiter)
 
@@ -143,10 +146,11 @@ class RecruiterService:
         self,
         recruiter_id: Union[uuid.UUID, str],
         payload: ContactInteractionCreateRequest,
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> Optional[ContactInteractionResponse]:
         """Record an outreach event (Message, Email, Referral, Call, Interview)."""
         recruiter = await self.repo.findById(recruiter_id, eager=False)
-        if not recruiter:
+        if not recruiter or (user_id is not None and recruiter.user_id != uuid.UUID(str(user_id))):
             return None
 
         r_id = uuid.UUID(str(recruiter_id))
@@ -168,8 +172,13 @@ class RecruiterService:
     async def getRecruiterHistory(
         self,
         recruiter_id: Union[uuid.UUID, str],
-    ) -> List[ContactInteractionResponse]:
+        user_id: Optional[Union[uuid.UUID, str]] = None,
+    ) -> Optional[List[ContactInteractionResponse]]:
         """Retrieve chronological history of interactions for a recruiter."""
+        if user_id is not None:
+            recruiter = await self.repo.findById(recruiter_id, eager=False)
+            if not recruiter or recruiter.user_id != uuid.UUID(str(user_id)):
+                return None
         interactions = await self.repo.getInteractions(recruiter_id)
         return [ContactInteractionResponse.model_validate(i) for i in interactions]
 
@@ -181,10 +190,11 @@ class RecruiterService:
         self,
         recruiter_id: Union[uuid.UUID, str],
         payload: ReferralCreateRequest,
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> Optional[ReferralResponse]:
         """Request or log a referral through a recruiter contact."""
         recruiter = await self.repo.findById(recruiter_id, eager=False)
-        if not recruiter:
+        if not recruiter or (user_id is not None and recruiter.user_id != uuid.UUID(str(user_id))):
             return None
 
         r_id = uuid.UUID(str(recruiter_id))
@@ -214,10 +224,13 @@ class RecruiterService:
         self,
         referral_id: Union[uuid.UUID, str],
         payload: ReferralUpdateRequest,
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> Optional[ReferralResponse]:
         """Update referral status or role/company metadata."""
         referral = await self.repo.findReferralById(referral_id)
         if not referral:
+            return None
+        if user_id is not None and (not referral.recruiter or referral.recruiter.user_id != uuid.UUID(str(user_id))):
             return None
 
         update_data: Dict[str, Any] = {}
@@ -254,10 +267,13 @@ class RecruiterService:
     async def deleteReferral(
         self,
         referral_id: Union[uuid.UUID, str],
+        user_id: Optional[Union[uuid.UUID, str]] = None,
     ) -> bool:
         """Delete referral record."""
         referral = await self.repo.findReferralById(referral_id)
         if not referral:
+            return False
+        if user_id is not None and (not referral.recruiter or referral.recruiter.user_id != uuid.UUID(str(user_id))):
             return False
         return await self.repo.deleteReferral(referral)
 

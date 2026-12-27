@@ -1,7 +1,12 @@
 import uuid
-from typing import Any
+from typing import Any, Dict
 from fastapi import APIRouter, Depends, Query, status
-from core.dependencies import get_user_service
+from core.dependencies import (
+    get_authenticated_claims,
+    get_user_service,
+    require_admin_user,
+)
+from core.exceptions import ForbiddenException
 from schemas.common import ApiResponse, PaginatedResponse, PaginationMeta
 from schemas.user import UserCreate, UserRead, UserUpdate, UserWithProfileRead
 from services.user_service import UserService
@@ -9,15 +14,22 @@ from services.user_service import UserService
 router = APIRouter()
 
 
+def _assert_self_or_admin(target_user_id: uuid.UUID, claims: Dict[str, Any]) -> None:
+    actor_id = uuid.UUID(claims["sub"])
+    if claims.get("role") != "admin" and actor_id != target_user_id:
+        raise ForbiddenException("You do not have permission to access another user's account.")
+
+
 @router.get(
     "",
     response_model=ApiResponse[PaginatedResponse[UserRead]],
-    summary="List Users",
-    description="Retrieve paginated list of registered users.",
+    summary="List Users (Admin Only)",
+    description="Retrieve paginated list of registered users. Restricted to administrators.",
 )
 async def list_users(
     page: int = Query(default=1, ge=1, description="Page number"),
     page_size: int = Query(default=10, ge=1, le=100, description="Items per page"),
+    _admin_id: uuid.UUID = Depends(require_admin_user),
     user_service: UserService = Depends(get_user_service),
 ) -> Any:
     items, meta = await user_service.list_paginated(page=page, page_size=page_size)
@@ -35,11 +47,12 @@ async def list_users(
     "",
     response_model=ApiResponse[UserRead],
     status_code=status.HTTP_201_CREATED,
-    summary="Create User",
-    description="Register a new user account.",
+    summary="Create User (Admin Only)",
+    description="Administrative user creation. End-users must register via /api/v1/auth/register.",
 )
 async def create_user(
     user_in: UserCreate,
+    _admin_id: uuid.UUID = Depends(require_admin_user),
     user_service: UserService = Depends(get_user_service),
 ) -> Any:
     created = await user_service.create_user(user_in)
@@ -53,12 +66,14 @@ async def create_user(
     "/{user_id}",
     response_model=ApiResponse[UserWithProfileRead],
     summary="Get User By ID",
-    description="Retrieve user details and associated candidate profile.",
+    description="Retrieve authenticated user details and associated candidate profile.",
 )
 async def get_user(
     user_id: uuid.UUID,
+    claims: Dict[str, Any] = Depends(get_authenticated_claims),
     user_service: UserService = Depends(get_user_service),
 ) -> Any:
+    _assert_self_or_admin(user_id, claims)
     user = await user_service.get_user_with_profile(user_id)
     return ApiResponse(
         data=UserWithProfileRead.model_validate(user),
@@ -70,13 +85,15 @@ async def get_user(
     "/{user_id}",
     response_model=ApiResponse[UserRead],
     summary="Update User",
-    description="Update user account details.",
+    description="Update authenticated user's account details.",
 )
 async def update_user(
     user_id: uuid.UUID,
     user_in: UserUpdate,
+    claims: Dict[str, Any] = Depends(get_authenticated_claims),
     user_service: UserService = Depends(get_user_service),
 ) -> Any:
+    _assert_self_or_admin(user_id, claims)
     updated = await user_service.update(user_id, user_in)
     return ApiResponse(
         data=UserRead.model_validate(updated),
@@ -88,10 +105,12 @@ async def update_user(
     "/{user_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete User",
-    description="Remove user account and cascade delete associated profile.",
+    description="Remove authenticated user account and cascade delete associated profile.",
 )
 async def delete_user(
     user_id: uuid.UUID,
+    claims: Dict[str, Any] = Depends(get_authenticated_claims),
     user_service: UserService = Depends(get_user_service),
 ) -> None:
+    _assert_self_or_admin(user_id, claims)
     await user_service.delete(user_id)

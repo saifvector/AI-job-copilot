@@ -101,9 +101,10 @@ class BaseGeminiProvider(AIProvider):
             try:
                 json.loads(cleaned_json)
             except json.JSONDecodeError as decode_err:
+                # Never log raw AI response content (may contain resume/PII data)
                 logger.error(
                     "Invalid JSON returned from Gemini",
-                    extra={"model": self._model_name, "raw_preview": raw_text[:200]},
+                    extra={"model": self._model_name, "response_length": len(raw_text)},
                 )
                 raise AIServiceException(
                     message=f"Gemini model {self._model_name} produced invalid JSON syntax.",

@@ -1,7 +1,13 @@
 import uuid
 import pytest
 from httpx import AsyncClient
+from core.security.tokens import TokenService
 from models.user import UserModel
+
+
+def _auth_headers(user_id: uuid.UUID, role: str = "candidate") -> dict:
+    token, _, _ = TokenService.create_access_token(user_id=user_id, role=role)
+    return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.mark.asyncio
@@ -16,7 +22,7 @@ async def test_developer_api_keys_and_analytics(client: AsyncClient, db_session)
     db_session.add(user)
     await db_session.commit()
 
-    headers = {"X-User-Id": str(user_id)}
+    headers = _auth_headers(user_id)
 
     # 1. Create API Key
     create_res = await client.post(
@@ -63,11 +69,12 @@ async def test_developer_integrations_and_plugins(client: AsyncClient, db_sessio
         id=user_id,
         name="Integration Tester",
         email=f"integ_{uuid.uuid4().hex[:8]}@example.com",
+        role="admin",
     )
     db_session.add(user)
     await db_session.commit()
 
-    headers = {"X-User-Id": str(user_id)}
+    headers = _auth_headers(user_id, role="admin")
 
     # 1. List integrations
     integ_res = await client.get("/api/v1/developer/integrations", headers=headers)
@@ -133,7 +140,7 @@ async def test_webhooks_api_lifecycle(client: AsyncClient, db_session):
     db_session.add(user)
     await db_session.commit()
 
-    headers = {"X-User-Id": str(user_id)}
+    headers = _auth_headers(user_id)
 
     # 1. Create Webhook
     wh_payload = {

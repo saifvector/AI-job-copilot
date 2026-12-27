@@ -54,41 +54,69 @@ AsyncSessionFactory = async_sessionmaker(
 )
 
 
+async def _ensure_auth_columns(conn) -> None:
+    """
+    Safely add authentication columns to an existing `users` table if missing.
+    Preserves all existing rows and quarantines legacy password-less accounts
+    (is_active=FALSE) so they cannot be claimed by newly registered users.
+    """
+    dialect = conn.dialect.name
+    columns_to_add = [
+        ("password_hash", "VARCHAR(512)"),
+        ("role", "VARCHAR(32) NOT NULL DEFAULT 'candidate'"),
+        ("is_active", "BOOLEAN NOT NULL DEFAULT 1" if dialect == "sqlite" else "BOOLEAN NOT NULL DEFAULT TRUE"),
+        ("is_verified", "BOOLEAN NOT NULL DEFAULT 0" if dialect == "sqlite" else "BOOLEAN NOT NULL DEFAULT FALSE"),
+        ("email_verified_at", "DATETIME" if dialect == "sqlite" else "TIMESTAMPTZ"),
+        ("failed_login_attempts", "INTEGER NOT NULL DEFAULT 0"),
+        ("locked_until", "DATETIME" if dialect == "sqlite" else "TIMESTAMPTZ"),
+        ("password_changed_at", "DATETIME" if dialect == "sqlite" else "TIMESTAMPTZ"),
+    ]
+
+    if dialect == "sqlite":
+        res = await conn.execute(text("PRAGMA table_info(users)"))
+        existing_cols = {row[1] for row in res.fetchall()}
+    else:
+        res = await conn.execute(
+            text(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_name = 'users'"
+            )
+        )
+        existing_cols = {row[0] for row in res.fetchall()}
+
+    if not existing_cols:
+        return
+
+    added_any = False
+    for col_name, col_def in columns_to_add:
+        if col_name not in existing_cols:
+            await conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}"))
+            added_any = True
+
+    # Quarantine any legacy accounts created without a password hash
+    if added_any or "password_hash" in existing_cols:
+        await conn.execute(
+            text(
+                "UPDATE users SET is_active = 0 WHERE password_hash IS NULL"
+                if dialect == "sqlite"
+                else "UPDATE users SET is_active = FALSE WHERE password_hash IS NULL"
+            )
+        )
+
+
 async def init_db() -> None:
     """
-    Initialize database schema tables if running in development or SQLite fallback.
+    Initialize database schema tables and safely migrate existing auth columns.
+    Never seeds demo users or passwords into application databases.
     """
-    import models
-    from models import Base, ProfileModel, UserModel
-    import uuid
+    import models  # noqa: F401
+    from models import Base
 
     try:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
-        
-        # Ensure demo user exists for seamless development/testing
-        async with AsyncSessionFactory() as session:
-            stmt = text("SELECT id FROM users WHERE id = :user_id")
-            demo_id = uuid.UUID("a0000000-0000-0000-0000-000000000001")
-            result = await session.execute(stmt, {"user_id": str(demo_id)})
-            existing = result.scalar_one_or_none()
-            if not existing:
-                demo_user = UserModel(
-                    id=demo_id,
-                    name="Alex Chen",
-                    email="alex.chen@example.com",
-                )
-                session.add(demo_user)
-                demo_profile = ProfileModel(
-                    id=uuid.UUID("b0000000-0000-0000-0000-000000000001"),
-                    user_id=demo_id,
-                    preferred_roles=[],
-                    preferred_locations=[],
-                    years_of_experience=0,
-                )
-                session.add(demo_profile)
-                await session.commit()
-                logger.info(f"Initialized demo user ({demo_id}) for development.")
+            await _ensure_auth_columns(conn)
+        logger.info("Database schema verified (auth tables and columns ready).")
     except Exception as exc:
         logger.warning(f"Database schema auto-init skipped or failed: {exc}")
 

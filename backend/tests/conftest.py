@@ -11,6 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 import models  # Ensure all SQLAlchemy models are registered
 from models.base import Base
 from core.dependencies import get_db, get_storage
+from core.security.password import hash_password
+from core.security.tokens import TokenService
 from core.storage.local import LocalStorageProvider
 from main import app
 
@@ -25,6 +27,8 @@ TestSessionFactory = async_sessionmaker(
 )
 
 DEMO_USER_ID = uuid.UUID("a0000000-0000-0000-0000-000000000001")
+DEMO_USER_EMAIL = "alex.chen@example.com"
+DEMO_USER_PASSWORD = "Demo!Test#Password2026"
 
 
 @pytest.fixture(scope="session")
@@ -55,7 +59,11 @@ async def init_test_db():
         user = models.UserModel(
             id=DEMO_USER_ID,
             name="Alex Chen",
-            email="alex.chen@example.com",
+            email=DEMO_USER_EMAIL,
+            password_hash=hash_password(DEMO_USER_PASSWORD),
+            role="candidate",
+            is_active=True,
+            is_verified=True,
         )
         session.add(user)
         profile = models.ProfileModel(
@@ -146,6 +154,39 @@ async def client(db_session: AsyncSession, temp_storage) -> AsyncGenerator[Async
 
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_storage] = override_get_storage
+
+    access_token, _, _ = TokenService.create_access_token(
+        user_id=DEMO_USER_ID,
+        role="candidate",
+        expires_delta_seconds=3600,
+    )
+    transport = ASGITransport(app=app)
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://testserver",
+        headers={"Authorization": f"Bearer {access_token}"},
+    ) as ac:
+        yield ac
+
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture(scope="function")
+async def unauth_client(db_session: AsyncSession, temp_storage) -> AsyncGenerator[AsyncClient, None]:
+    """Unauthenticated HTTP test client (no cookies or Authorization header)."""
+    provider, _ = temp_storage
+
+    async def override_get_db():
+        async with TestSessionFactory() as session:
+            try:
+                yield session
+                await session.commit()
+            except Exception:
+                await session.rollback()
+                raise
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_storage] = lambda: provider
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:

@@ -46,9 +46,10 @@ async def list_referrals(
 async def update_referral(
     id: uuid.UUID,
     payload: ReferralUpdateRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: RecruiterService = Depends(get_recruiter_service),
 ) -> ApiResponse[ReferralResponse]:
-    updated = await service.updateReferral(referral_id=id, payload=payload)
+    updated = await service.updateReferral(referral_id=id, payload=payload, user_id=user_id)
     if not updated:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -68,9 +69,10 @@ async def update_referral(
 )
 async def delete_referral(
     id: uuid.UUID,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: RecruiterService = Depends(get_recruiter_service),
 ) -> ApiResponse[bool]:
-    deleted = await service.deleteReferral(referral_id=id)
+    deleted = await service.deleteReferral(referral_id=id, user_id=user_id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

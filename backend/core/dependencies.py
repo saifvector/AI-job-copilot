@@ -1,8 +1,12 @@
 import uuid
-from typing import AsyncGenerator
+from datetime import datetime, timezone
+from typing import Any, AsyncGenerator, Dict, Optional
 from fastapi import Depends, Request
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from core.config import settings
 from core.database import get_db_session
+from core.exceptions import AuthenticationException, ForbiddenException, TokenRevokedException
 from core.logging import correlation_id_ctx
 from core.storage.base import StorageProvider
 from core.storage.factory import get_storage_provider
@@ -74,27 +78,133 @@ def get_correlation_id(request: Request) -> str:
     return cid
 
 
-def get_current_user_id(request: Request) -> uuid.UUID:
+def _extract_raw_access_token(request: Request) -> Optional[str]:
     """
-    Resolve active user identity for request.
-    Extracts from X-User-Id header or user_id query parameter,
-    falling back to the initial demo user UUID.
+    Extracts JWT access token strictly from:
+    1. Authorization: Bearer <token> header (if not an API key), OR
+    2. HttpOnly session cookie (settings.ACCESS_COOKIE_NAME).
+    Never trusts X-User-Id headers or user_id query parameters.
     """
-    user_header = request.headers.get("X-User-Id")
-    if user_header:
-        try:
-            return uuid.UUID(user_header)
-        except ValueError:
-            pass
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.startswith("Bearer "):
+        candidate = auth_header[7:].strip()
+        if candidate and not candidate.startswith("ajc_live_"):
+            return candidate
 
-    query_user = request.query_params.get("user_id")
-    if query_user:
-        try:
-            return uuid.UUID(query_user)
-        except ValueError:
-            pass
+    cookie_token = request.cookies.get(settings.ACCESS_COOKIE_NAME)
+    if cookie_token:
+        return cookie_token.strip()
 
-    return DEFAULT_DEMO_USER_ID
+    return None
+
+
+async def get_authenticated_claims(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """
+    Strictly verifies caller identity against JWT signature/expiry/revocation,
+    active database user record, password_changed_at, and active UserSessionModel.
+    Always fails closed with 401 when unauthenticated.
+    """
+    from models.auth import UserSessionModel
+    from models.user import UserModel
+
+    raw_token = _extract_raw_access_token(request)
+    if not raw_token:
+        raise AuthenticationException("Authentication required. Please sign in.")
+
+    claims = TokenService.verify_token(raw_token, expected_type="access")
+    sub = claims.get("sub")
+    if not sub:
+        raise AuthenticationException("Invalid authentication token subject.")
+
+    try:
+        user_id = uuid.UUID(sub)
+    except ValueError as exc:
+        raise AuthenticationException("Malformed authentication subject.") from exc
+
+    user_res = await db.execute(select(UserModel).where(UserModel.id == user_id))
+    user = user_res.scalar_one_or_none()
+    if not user or not user.is_active:
+        raise AuthenticationException("Account is inactive or no longer exists.")
+
+    # Reject tokens issued prior to the last password reset/change
+    if user.password_changed_at is not None and claims.get("iat") is not None:
+        pw_changed = (
+            user.password_changed_at
+            if user.password_changed_at.tzinfo is not None
+            else user.password_changed_at.replace(tzinfo=timezone.utc)
+        )
+        token_iat = datetime.fromtimestamp(claims["iat"], tz=timezone.utc)
+        if token_iat + __import__("datetime").timedelta(seconds=1) < pw_changed:
+            raise TokenRevokedException("Session invalidated due to password change.")
+
+    # If token is bound to a server-side session, confirm session is active & unrevoked
+    sid_raw = claims.get("sid")
+    if sid_raw:
+        try:
+            sid = uuid.UUID(sid_raw)
+        except ValueError as exc:
+            raise AuthenticationException("Malformed session identifier.") from exc
+
+        sess_res = await db.execute(
+            select(UserSessionModel).where(
+                UserSessionModel.id == sid,
+                UserSessionModel.user_id == user_id,
+            )
+        )
+        db_sess = sess_res.scalar_one_or_none()
+        if not db_sess or db_sess.revoked_at is not None:
+            raise TokenRevokedException("Session has been revoked. Please sign in again.")
+        exp = (
+            db_sess.expires_at
+            if db_sess.expires_at.tzinfo is not None
+            else db_sess.expires_at.replace(tzinfo=timezone.utc)
+        )
+        if exp <= datetime.now(timezone.utc):
+            raise TokenRevokedException("Session has expired. Please sign in again.")
+
+    # Attach verified role onto request.state for downstream helpers
+    request.state.authenticated_user_id = user_id
+    request.state.authenticated_user_role = user.role
+    request.state.authenticated_session_id = uuid.UUID(sid_raw) if sid_raw else None
+    claims["role"] = user.role
+    return claims
+
+
+async def get_authenticated_user_id(
+    claims: Dict[str, Any] = Depends(get_authenticated_claims),
+) -> uuid.UUID:
+    """Returns strictly verified authenticated user UUID."""
+    return uuid.UUID(claims["sub"])
+
+
+async def get_authenticated_session_id(
+    claims: Dict[str, Any] = Depends(get_authenticated_claims),
+) -> Optional[uuid.UUID]:
+    """Returns active server-side session UUID if bound to the token."""
+    sid = claims.get("sid")
+    return uuid.UUID(sid) if sid else None
+
+
+async def require_admin_user(
+    claims: Dict[str, Any] = Depends(get_authenticated_claims),
+) -> uuid.UUID:
+    """Requires an authenticated account with role == 'admin'."""
+    if claims.get("role") != "admin":
+        raise ForbiddenException("Administrator privileges are required for this action.")
+    return uuid.UUID(claims["sub"])
+
+
+async def get_current_user_id(
+    user_id: uuid.UUID = Depends(get_authenticated_user_id),
+) -> uuid.UUID:
+    """
+    Strict authenticated user identity dependency.
+    Replaces legacy X-User-Id / ?user_id= / DEFAULT_DEMO_USER_ID fallback.
+    """
+    return user_id
 
 
 def get_storage() -> StorageProvider:
@@ -462,20 +572,4 @@ def get_task_queue() -> BackgroundTaskQueue:
     return task_queue
 
 
-def get_authenticated_user_id(request: Request) -> uuid.UUID:
-    """
-    Extracts authenticated user ID from Authorization: Bearer <jwt> header,
-    with fallback to X-User-Id / query parameter / default demo user.
-    """
-    auth_header = request.headers.get("Authorization", "")
-    if auth_header.startswith("Bearer "):
-        token = auth_header[7:].strip()
-        try:
-            payload = TokenService.verify_token(token, expected_type="access")
-            sub = payload.get("sub")
-            if sub:
-                return uuid.UUID(sub)
-        except Exception:
-            pass
-
-    return get_current_user_id(request)
+# Legacy insecure get_authenticated_user_id fallback removed — defined strictly above.

@@ -97,9 +97,10 @@ async def get_networking_analytics(
 )
 async def get_recruiter(
     id: uuid.UUID,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: RecruiterService = Depends(get_recruiter_service),
 ) -> ApiResponse[RecruiterDetailResponse]:
-    recruiter = await service.getRecruiter(recruiter_id=id)
+    recruiter = await service.getRecruiter(recruiter_id=id, user_id=user_id)
     if not recruiter:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -120,9 +121,10 @@ async def get_recruiter(
 async def update_recruiter(
     id: uuid.UUID,
     payload: RecruiterUpdateRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: RecruiterService = Depends(get_recruiter_service),
 ) -> ApiResponse[RecruiterResponse]:
-    updated = await service.updateRecruiter(recruiter_id=id, payload=payload)
+    updated = await service.updateRecruiter(recruiter_id=id, payload=payload, user_id=user_id)
     if not updated:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -142,9 +144,10 @@ async def update_recruiter(
 )
 async def delete_recruiter(
     id: uuid.UUID,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: RecruiterService = Depends(get_recruiter_service),
 ) -> ApiResponse[bool]:
-    deleted = await service.deleteRecruiter(recruiter_id=id)
+    deleted = await service.deleteRecruiter(recruiter_id=id, user_id=user_id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -166,9 +169,10 @@ async def delete_recruiter(
 async def add_interaction(
     id: uuid.UUID,
     payload: ContactInteractionCreateRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: RecruiterService = Depends(get_recruiter_service),
 ) -> ApiResponse[ContactInteractionResponse]:
-    interaction = await service.addInteraction(recruiter_id=id, payload=payload)
+    interaction = await service.addInteraction(recruiter_id=id, payload=payload, user_id=user_id)
     if not interaction:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -188,9 +192,15 @@ async def add_interaction(
 )
 async def get_recruiter_history(
     id: uuid.UUID,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: RecruiterService = Depends(get_recruiter_service),
 ) -> ApiResponse[List[ContactInteractionResponse]]:
-    history = await service.getRecruiterHistory(recruiter_id=id)
+    history = await service.getRecruiterHistory(recruiter_id=id, user_id=user_id)
+    if history is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Recruiter with ID '{id}' was not found.",
+        )
     return ApiResponse(
         data=history,
         message="Interaction history retrieved successfully.",
@@ -207,9 +217,10 @@ async def get_recruiter_history(
 async def add_referral(
     id: uuid.UUID,
     payload: ReferralCreateRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: RecruiterService = Depends(get_recruiter_service),
 ) -> ApiResponse[ReferralResponse]:
-    referral = await service.addReferral(recruiter_id=id, payload=payload)
+    referral = await service.addReferral(recruiter_id=id, payload=payload, user_id=user_id)
     if not referral:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

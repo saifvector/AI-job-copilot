@@ -74,11 +74,16 @@ def create_application() -> FastAPI:
     register_exception_handlers(app)
 
     # 2. Register Custom Middleware (Order matters: execution is outside-in)
-    from core.security import RateLimitMiddleware, CSRFProtectionMiddleware
+    from core.security import (
+        CSRFProtectionMiddleware,
+        RateLimitMiddleware,
+        SecurityHeadersMiddleware,
+    )
     app.add_middleware(RequestLoggingMiddleware)
     app.add_middleware(TimingMiddleware)
     app.add_middleware(RateLimitMiddleware)
     app.add_middleware(CSRFProtectionMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(CorrelationIdMiddleware)
 
     # 3. CORS Middleware
@@ -87,7 +92,17 @@ def create_application() -> FastAPI:
         allow_origins=[str(origin) for origin in settings.CORS_ORIGINS],
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Correlation-ID", "X-User-Id", "X-CSRF-Token", "X-API-Key", "X-Webhook-Signature", "X-Webhook-Event", "Accept", "Origin"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Correlation-ID",
+            "X-CSRF-Token",
+            "X-API-Key",
+            "X-Webhook-Signature",
+            "X-Webhook-Event",
+            "Accept",
+            "Origin",
+        ],
     )
 
     # 4. Mandatory Health Endpoints

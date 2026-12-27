@@ -98,9 +98,10 @@ async def get_analytics(
 )
 async def get_application(
     id: uuid.UUID,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: ApplicationService = Depends(get_application_service),
 ) -> ApiResponse[ApplicationResponse]:
-    application = await service.get_application_by_id(application_id=id)
+    application = await service.get_application_by_id(application_id=id, user_id=user_id)
     return ApiResponse(data=application)
 
 
@@ -113,12 +114,14 @@ async def get_application(
 async def update_status(
     id: uuid.UUID,
     payload: ApplicationStatusUpdateRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: ApplicationService = Depends(get_application_service),
 ) -> ApiResponse[ApplicationResponse]:
     application = await service.update_status(
         application_id=id,
         new_status=payload.status,
         notes=payload.notes,
+        user_id=user_id,
     )
     return ApiResponse(
         data=application,
@@ -135,11 +138,13 @@ async def update_status(
 async def update_notes(
     id: uuid.UUID,
     payload: ApplicationNotesUpdateRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: ApplicationService = Depends(get_application_service),
 ) -> ApiResponse[ApplicationResponse]:
     application = await service.update_notes(
         application_id=id,
         notes=payload.notes,
+        user_id=user_id,
     )
     return ApiResponse(
         data=application,
@@ -157,9 +162,10 @@ async def update_notes(
 async def add_event(
     id: uuid.UUID,
     payload: ApplicationEventCreateRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: ApplicationService = Depends(get_application_service),
 ) -> ApiResponse[ApplicationEventResponse]:
-    event = await service.add_event(application_id=id, request=payload)
+    event = await service.add_event(application_id=id, request=payload, user_id=user_id)
     return ApiResponse(
         data=event,
         message="Timeline milestone event successfully recorded.",
@@ -176,9 +182,10 @@ async def add_event(
 async def add_interview(
     id: uuid.UUID,
     payload: InterviewCreateRequest,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: ApplicationService = Depends(get_application_service),
 ) -> ApiResponse[InterviewResponse]:
-    interview = await service.add_interview(application_id=id, request=payload)
+    interview = await service.add_interview(application_id=id, request=payload, user_id=user_id)
     return ApiResponse(
         data=interview,
         message="Interview round successfully scheduled.",
@@ -193,9 +200,10 @@ async def add_interview(
 )
 async def delete_application(
     id: uuid.UUID,
+    user_id: uuid.UUID = Depends(get_current_user_id),
     service: ApplicationService = Depends(get_application_service),
 ) -> ApiResponse[bool]:
-    await service.delete_application(application_id=id)
+    await service.delete_application(application_id=id, user_id=user_id)
     return ApiResponse(
         data=True,
         message="Application removed from tracking pipeline.",

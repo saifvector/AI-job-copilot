@@ -1,12 +1,14 @@
 import uuid
-from typing import Optional
-from fastapi import APIRouter, Depends, File, Query, UploadFile, status
+from typing import Any, Dict, Optional
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from core.dependencies import (
     get_ai_cost_service,
+    get_authenticated_claims,
     get_authenticated_user_id,
     get_backup_service,
     get_monitoring_service,
     get_task_queue,
+    require_admin_user,
 )
 from core.security.file_security import FileSecurityValidator
 from schemas.ai_cost import AICostSummaryResponse
@@ -36,6 +38,7 @@ router = APIRouter(prefix="/system", tags=["System Operations & Observability"])
     description="Returns detailed latency percentiles (p50, p95, p99), error rates by category, AI usage, and database diagnostics.",
 )
 async def get_metrics_dashboard(
+    _user_id: uuid.UUID = Depends(get_authenticated_user_id),
     monitoring_service: MonitoringService = Depends(get_monitoring_service),
 ) -> MonitoringMetricsResponse:
     metrics = await monitoring_service.get_dashboard_metrics()
@@ -50,11 +53,14 @@ async def get_metrics_dashboard(
     description="Tracks tokens consumed, requests made, model-by-model pricing, and user budget quotas.",
 )
 async def get_ai_costs(
-    user_id: Optional[uuid.UUID] = Query(None, description="Filter AI costs by user UUID"),
+    user_id: Optional[uuid.UUID] = Query(None, description="Admin-only: filter AI costs by user UUID"),
     timeframe: str = Query("all", description="Billing timeframe: all, 30d, 7d"),
+    claims: Dict[str, Any] = Depends(get_authenticated_claims),
     ai_service: AICostService = Depends(get_ai_cost_service),
 ) -> AICostSummaryResponse:
-    summary = ai_service.get_summary(user_id=user_id, timeframe=timeframe)
+    actor_id = uuid.UUID(claims["sub"])
+    effective_user_id = user_id if claims.get("role") == "admin" else actor_id
+    summary = ai_service.get_summary(user_id=effective_user_id, timeframe=timeframe)
     return AICostSummaryResponse.model_validate(summary)
 
 
@@ -66,6 +72,7 @@ async def get_ai_costs(
     description="Retrieves existing backup snapshots with size, SHA-256 checksums, and retention window status.",
 )
 async def list_database_backups(
+    _admin_id: uuid.UUID = Depends(require_admin_user),
     backup_service: BackupService = Depends(get_backup_service),
 ) -> BackupListResponse:
     backups = await backup_service.list_backups()
@@ -85,6 +92,7 @@ async def list_database_backups(
 )
 async def create_database_backup(
     payload: BackupCreateRequest,
+    _admin_id: uuid.UUID = Depends(require_admin_user),
     backup_service: BackupService = Depends(get_backup_service),
 ) -> BackupMetadataResponse:
     manifest = await backup_service.create_backup(
@@ -103,6 +111,7 @@ async def create_database_backup(
 )
 async def validate_database_backup(
     backup_id: str = Query(..., description="Unique backup identifier"),
+    _admin_id: uuid.UUID = Depends(require_admin_user),
     backup_service: BackupService = Depends(get_backup_service),
 ) -> BackupValidationResponse:
     report = await backup_service.validate_backup(backup_id=backup_id)
@@ -118,6 +127,7 @@ async def validate_database_backup(
 )
 async def restore_database_backup(
     payload: BackupRestoreRequest,
+    _admin_id: uuid.UUID = Depends(require_admin_user),
     backup_service: BackupService = Depends(get_backup_service),
 ) -> BackupRestoreResponse:
     result = await backup_service.restore_backup(
@@ -136,11 +146,15 @@ async def restore_database_backup(
 )
 async def get_task_status(
     task_id: str,
+    claims: Dict[str, Any] = Depends(get_authenticated_claims),
     queue: BackgroundTaskQueue = Depends(get_task_queue),
 ):
     status_info = await queue.get_task_status(task_id)
     if not status_info:
-        return {"task_id": task_id, "status": "UNKNOWN", "message": "Task not found."}
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found.")
+    owner = status_info.get("user_id")
+    if claims.get("role") != "admin" and owner != claims["sub"]:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found.")
     return status_info
 
 
@@ -153,6 +167,7 @@ async def get_task_status(
 )
 async def validate_uploaded_file(
     file: UploadFile = File(...),
+    _user_id: uuid.UUID = Depends(get_authenticated_user_id),
 ) -> FileValidationResult:
     content = await file.read()
     validator = FileSecurityValidator()

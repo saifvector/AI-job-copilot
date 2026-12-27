@@ -2,18 +2,20 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
   X,
   ArrowUpRight,
+  LogOut,
 } from 'lucide-react';
 import { BrandMark } from '@/components/common/brand-mark';
 import { NavIcon } from '@/components/layout/command-palette';
 import { NAV_GROUPS, SITE_CONFIG } from '@/lib/constants';
 import { useUIStore } from '@/store/ui-store';
+import { useAuthStore } from '@/store/auth-store';
 import { cn } from '@/lib/utils';
 
 interface SidebarProps {
@@ -28,7 +30,14 @@ export function Sidebar({
   onOpenCommand,
 }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { sidebarOpen, toggleSidebar } = useUIStore();
+  const { user, logout } = useAuthStore();
+
+  const handleLogout = async () => {
+    await logout();
+    router.replace('/login');
+  };
 
   const isRouteActive = React.useCallback(
     (href: string, exact?: boolean) => {
@@ -171,31 +180,61 @@ export function Sidebar({
       </nav>
 
       {/* Footer controls */}
-      <div className="shrink-0 border-t border-border p-2.5">
+      <div className="shrink-0 border-t border-border p-2.5 space-y-2">
         {expanded ? (
-          <div className="flex items-center justify-between px-1.5 text-[11px] text-muted-foreground">
-            <a
-              href={`${SITE_CONFIG.apiBaseUrl}/docs`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-              <span>API Docs</span>
-              <ArrowUpRight className="h-3 w-3 opacity-60" aria-hidden="true" />
-            </a>
-            <span className="font-mono text-[10px] opacity-60">v{SITE_CONFIG.version}</span>
-          </div>
+          <>
+            {user && (
+              <div className="flex items-center justify-between gap-2 rounded-md border border-border/70 bg-card/60 px-2 py-1.5">
+                <div className="min-w-0">
+                  <div className="truncate text-[12px] font-medium text-foreground">{user.name}</div>
+                  <div className="truncate text-[10px] text-muted-foreground">{user.email}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+                  aria-label="Sign out"
+                  title="Sign out"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+            <div className="flex items-center justify-between px-1.5 text-[11px] text-muted-foreground">
+              <a
+                href={`${SITE_CONFIG.apiBaseUrl}/docs`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                <span>API Docs</span>
+                <ArrowUpRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+              </a>
+              <span className="font-mono text-[10px] opacity-60">v{SITE_CONFIG.version}</span>
+            </div>
+          </>
         ) : (
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            className="mx-auto flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-          >
-            <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
-          </button>
+          <div className="flex flex-col items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="mx-auto flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+              aria-label="Sign out"
+              title="Sign out"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              className="mx-auto flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+            >
+              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         )}
       </div>
     </div>

@@ -18,6 +18,13 @@ from core.security.file_security import (
 )
 from core.security.sanitization import InputSanitizer
 from core.security.csrf import CSRFProtectionMiddleware
+from core.security.headers import SecurityHeadersMiddleware
+from core.security.password import (
+    hash_password,
+    needs_rehash,
+    validate_password_strength,
+    verify_password,
+)
 
 __all__ = [
     "SecretKeyManager",
@@ -34,4 +41,9 @@ __all__ = [
     "QuarantineManager",
     "InputSanitizer",
     "CSRFProtectionMiddleware",
+    "SecurityHeadersMiddleware",
+    "hash_password",
+    "verify_password",
+    "validate_password_strength",
+    "needs_rehash",
 ]

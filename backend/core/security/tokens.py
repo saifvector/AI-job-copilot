@@ -227,3 +227,15 @@ class TokenService:
                 token_blacklist.revoke_token(jti)
         except Exception as exc:
             logger.warning(f"Could not parse token for revocation: {exc}")
+
+    @staticmethod
+    def generate_opaque_token(nbytes: int = 32) -> str:
+        """Generates a cryptographically strong URL-safe opaque token."""
+        import secrets
+        return secrets.token_urlsafe(nbytes)
+
+    @staticmethod
+    def hash_opaque_token(raw_token: str) -> str:
+        """Computes SHA-256 hex digest of an opaque token for safe DB storage."""
+        import hashlib
+        return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
