@@ -28,20 +28,23 @@ class CareerCoachingEngine:
         eval_scores = [ev.get("score", 0.0) for ev in completed_evaluations if ev.get("score") is not None]
         mock_scores = [ms.get("score", 0.0) for ms in mock_sessions if ms.get("score") is not None]
 
-        # 1. Compute Interview Readiness Score (0 - 100)
-        # Factors: Average question score (40%), Mock interview average (30%), Practice Volume (15%), Skill Breadth (15%)
-        avg_eval = (sum(eval_scores) / len(eval_scores)) if eval_scores else 65.0
-        avg_mock = (sum(mock_scores) / len(mock_scores)) if mock_scores else (avg_eval - 5.0)
-        volume_factor = min(len(eval_scores) * 5.0, 100.0)  # Max out at 20 practiced questions
-        skill_factor = min(len(candidate_skills) * 4.0, 100.0)
+        # 1. Compute Interview Readiness Score (0 - 100) strictly from actual records
+        has_activity = bool(eval_scores or mock_scores or candidate_skills)
+        if not has_activity:
+            readiness_score = 0.0
+        else:
+            avg_eval = (sum(eval_scores) / len(eval_scores)) if eval_scores else 0.0
+            avg_mock = (sum(mock_scores) / len(mock_scores)) if mock_scores else 0.0
+            volume_factor = min(len(eval_scores) * 5.0, 100.0)
+            skill_factor = min(len(candidate_skills) * 4.0, 100.0)
 
-        readiness_score = round(
-            (avg_eval * 0.40) + (avg_mock * 0.30) + (volume_factor * 0.15) + (skill_factor * 0.15),
-            1
-        )
-        readiness_score = max(35.0, min(98.0, readiness_score))
+            readiness_score = round(
+                (avg_eval * 0.40) + (avg_mock * 0.30) + (volume_factor * 0.15) + (skill_factor * 0.15),
+                1
+            )
+            readiness_score = max(0.0, min(100.0, readiness_score))
 
-        # 2. Strong & Weak Areas based on category breakdown
+        # 2. Strong & Weak Areas strictly based on actual evaluated categories
         category_scores: Dict[str, List[float]] = {}
         for ev in completed_evaluations:
             cat = ev.get("category", "General")
@@ -62,16 +65,7 @@ class CareerCoachingEngine:
                 else:
                     weak_areas.append(f"{cat} ({round(avg)}%)")
             else:
-                # Untested categories flagged as focus areas
-                if cat in ["System Design", "Behavioral"]:
-                    weak_areas.append(f"{cat} (Needs Practice)")
-                else:
-                    strong_areas.append(f"{cat} (Fundamentals)")
-
-        if not strong_areas:
-            strong_areas = ["Core Language Syntax", "Foundational Problem Solving", "Resume Overview"]
-        if not weak_areas:
-            weak_areas = ["High-Scale System Design", "Edge-Case Handling", "STAR Quantified Results"]
+                weak_areas.append(f"{cat} (Not practiced yet)")
 
         # 3. Skill Development Recommendations
         skill_recommendations = [
@@ -97,10 +91,10 @@ class CareerCoachingEngine:
                 "estimatedDays": 6,
             },
             {
-                "skill": "Model Architecture & Tradeoffs",
-                "category": "AI/ML & Domain",
+                "skill": "Project Architecture & Tradeoffs",
+                "category": "Project-Based",
                 "priority": "Medium",
-                "action": "Prepare deep-dive explanations of your primary projects (e.g. U-Net segmentation, metrics, loss functions, and inference latency).",
+                "action": "Prepare deep-dive explanations of your documented projects, architectural decisions, metrics, and failure modes.",
                 "estimatedDays": 5,
             },
         ]

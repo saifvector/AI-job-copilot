@@ -822,8 +822,9 @@ export const apiClient = {
     });
   },
 
-  getCareerCoaching: async (role: string = 'Senior Full-Stack Engineer'): Promise<ApiResponse<CareerCoaching>> => {
-    return request<ApiResponse<CareerCoaching>>(`/api/v1/interview/coaching?role=${encodeURIComponent(role)}`);
+  getCareerCoaching: async (role?: string): Promise<ApiResponse<CareerCoaching>> => {
+    const query = role ? `?role=${encodeURIComponent(role)}` : '';
+    return request<ApiResponse<CareerCoaching>>(`/api/v1/interview/coaching${query}`);
   },
 
   getInterviewAnalytics: async (): Promise<ApiResponse<InterviewAnalytics>> => {

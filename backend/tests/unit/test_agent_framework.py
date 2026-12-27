@@ -69,10 +69,11 @@ async def test_job_discovery_agent_execution():
 
     assert res["status"] == "COMPLETED"
     assert res["agent"] == "JobDiscoveryAgent"
-    assert res["result"]["total_found"] > 0
-    assert len(res["result"]["jobs"]) <= 3
+    # Without a database session, must return 0 fabricated jobs
+    assert res["result"]["total_found"] == 0
+    assert res["result"]["jobs"] == []
+    assert res["result"]["data_source"] == "database"
     assert "discovered_jobs" in context
-    assert len(context["discovered_jobs"]) > 0
 
 
 @pytest.mark.asyncio
@@ -165,8 +166,9 @@ async def test_recruiter_agent_execution():
 
     assert res["status"] == "COMPLETED"
     assert res["agent"] == "RecruiterAgent"
-    assert len(res["result"]["identified_contacts"]) >= 2
-    assert "cold_email_pitch" in res["result"]["outreach_templates"]
+    # Without persisted recruiter contacts, must return 0 fabricated contacts
+    assert res["result"]["identified_contacts"] == []
+    assert res["result"]["outreach_templates"] == {}
     assert "recruiter_leads" in context
 
 

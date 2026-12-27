@@ -6,48 +6,6 @@ from core.jobs.providers.base import JobProvider, RawJob
 
 logger = logging.getLogger("core.jobs.providers.lever")
 
-FALLBACK_LEVER_JOBS = [
-    {
-        "id": "lever-7001",
-        "text": "Senior Full Stack Engineer (React & FastAPI)",
-        "company": "Notion",
-        "categories": {
-            "location": "San Francisco, CA",
-            "commitment": "Full-time",
-            "team": "Product Engineering",
-        },
-        "description": "Notion is looking for a Senior Full Stack Engineer. Build collaborative workplace software using React, TypeScript, Python, FastAPI, and Postgres with high concurrency.",
-        "hostedUrl": "https://jobs.lever.co/notion/7001",
-        "createdAt": 1727400000000,
-    },
-    {
-        "id": "lever-7002",
-        "text": "Data Platform & Analytics Engineer",
-        "company": "Kafene",
-        "categories": {
-            "location": "Remote",
-            "commitment": "Full-time",
-            "team": "Data Platform",
-        },
-        "description": "Design and manage high-throughput data lakes, ETL pipelines, and real-time streaming architectures using Snowflake, DBT, Airflow, and Python.",
-        "hostedUrl": "https://jobs.lever.co/kafene/7002",
-        "createdAt": 1727420000000,
-    },
-    {
-        "id": "lever-7003",
-        "text": "Site Reliability Engineer (Kubernetes & Terraform)",
-        "company": "Postman",
-        "categories": {
-            "location": "Bangalore / Remote",
-            "commitment": "Full-time",
-            "team": "Infrastructure",
-        },
-        "description": "Maintain reliability, multi-region failover, monitoring with Prometheus/Grafana, and cloud automation using Terraform, AWS, and Kubernetes.",
-        "hostedUrl": "https://jobs.lever.co/postman/7003",
-        "createdAt": 1727435000000,
-    },
-]
-
 
 class LeverProvider(JobProvider):
     """
@@ -61,10 +19,16 @@ class LeverProvider(JobProvider):
         return "Lever"
 
     async def health_check(self) -> bool:
-        return True
+        try:
+            url = f"https://api.lever.co/v0/postings/{self.SAMPLE_SITES[0]}?mode=json"
+            async with httpx.AsyncClient(timeout=4.0) as client:
+                resp = await client.head(url, headers={"User-Agent": "AIJobCopilot/1.0"})
+                return resp.status_code < 400
+        except Exception:
+            return False
 
     async def fetch_jobs(self, limit: int = 50) -> List[RawJob]:
-        logger.info(f"[{self.name}] Ingesting Lever job postings (limit: {limit})...")
+        logger.info(f"[{self.name}] Ingesting live Lever job postings (limit: {limit})...")
         raw_items = []
 
         for site in self.SAMPLE_SITES:
@@ -72,7 +36,7 @@ class LeverProvider(JobProvider):
                 break
             url = f"https://api.lever.co/v0/postings/{site}?mode=json"
             try:
-                async with httpx.AsyncClient(timeout=4.0) as client:
+                async with httpx.AsyncClient(timeout=6.0) as client:
                     resp = await client.get(url, headers={"User-Agent": "AIJobCopilot/1.0"})
                     if resp.status_code == 200:
                         items = resp.json()
@@ -81,10 +45,10 @@ class LeverProvider(JobProvider):
                                 it["company"] = site.capitalize()
                             raw_items.extend(items)
             except Exception as exc:
-                logger.debug(f"[{self.name}] Lever site {site} query error ({exc}).")
+                logger.warning(f"[{self.name}] Lever site {site} live query failed ({exc}).")
 
         if not raw_items:
-            raw_items = FALLBACK_LEVER_JOBS[:limit]
+            return []
 
         jobs: List[RawJob] = []
         for item in raw_items[:limit]:

@@ -98,26 +98,19 @@ class InterviewService:
         if not user:
             raise NotFoundException(f"User {user_id} not found.")
 
-        # 1. Fetch Candidate Intelligence (Skills, Projects, Experience)
+        # 1. Fetch Candidate Intelligence strictly from persisted DB records
         skills_records = await self.skill_repo.get_by_user_id(uid)
-        skill_names = [s.name for s in skills_records] if skills_records else [
-            "Python", "FastAPI", "React", "PostgreSQL", "Docker", "PyTorch", "System Design"
-        ]
+        skill_names = [s.name for s in skills_records] if skills_records else []
 
         projects_records = await self.project_repo.get_by_user_id(uid)
-        projects_data = []
-        for p in projects_records:
-            projects_data.append({
+        projects_data = [
+            {
                 "title": p.title,
                 "description": p.description or "",
                 "technologies": p.technologies or [],
-            })
-        if not projects_data:
-            projects_data = [{
-                "title": "Brain Tumor Detection",
-                "description": "Biomedical image segmentation using modified U-Net architecture with Dice loss.",
-                "technologies": ["Python", "PyTorch", "OpenCV", "U-Net", "Docker"],
-            }]
+            }
+            for p in projects_records
+        ]
 
         experiences_records = await self.experience_repo.get_by_user_id(uid)
         experiences_data = []
@@ -329,7 +322,7 @@ class InterviewService:
     async def generate_roadmap(
         self,
         user_id: Union[uuid.UUID, str],
-        role: str,
+        role: Optional[str] = None,
     ) -> CareerCoachingResponse:
         """
         Generates career coaching insights, readiness score, and 4-week learning roadmap.
@@ -337,9 +330,7 @@ class InterviewService:
         """
         uid = uuid.UUID(str(user_id))
         skills_records = await self.skill_repo.get_by_user_id(uid)
-        candidate_skills = [s.name for s in skills_records] if skills_records else [
-            "Python", "FastAPI", "React", "PostgreSQL", "Docker", "PyTorch"
-        ]
+        candidate_skills = [s.name for s in skills_records] if skills_records else []
 
         completed_questions = await self.question_repo.list_by_user(
             user_id=uid,
@@ -473,16 +464,12 @@ class InterviewService:
             else:
                 weak_areas.append(f"{cat} (Not Practiced)")
 
-        if not strong_areas:
-            strong_areas = ["Core Concepts", "Problem Solving"]
-        if not weak_areas:
-            weak_areas = ["System Design Trade-offs", "STAR Quantified Impact"]
-
-        # Composite readiness score
-        vol_score = min(completed_count * 5.0, 100.0)
-        readiness = round((avg_score * 0.5) + (vol_score * 0.3) + (min(len(mock_sessions) * 20.0, 100.0) * 0.2), 1)
-        if completed_count == 0:
-            readiness = 40.0
+        # Composite readiness score (strictly 0 when no practice/mock data exists)
+        if completed_count == 0 and len(mock_sessions) == 0:
+            readiness = 0.0
+        else:
+            vol_score = min(completed_count * 5.0, 100.0)
+            readiness = round((avg_score * 0.5) + (vol_score * 0.3) + (min(len(mock_sessions) * 20.0, 100.0) * 0.2), 1)
 
         return InterviewAnalyticsResponse(
             questions_completed=completed_count,

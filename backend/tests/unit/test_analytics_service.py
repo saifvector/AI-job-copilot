@@ -57,9 +57,11 @@ async def test_calculate_profile_health_empty_profile(analytics_service, mock_re
 
     health = await analytics_service.calculateProfileHealth(user_id)
 
-    assert health.overall_score < 30.0
+    assert health.overall_score == 0.0
     assert health.breakdown.resume_completeness == 0.0
-    assert health.breakdown.skill_coverage == 15.0
+    assert health.breakdown.skill_coverage == 0.0
+    assert health.breakdown.experience_coverage == 0.0
+    assert health.breakdown.education_coverage == 0.0
     assert len(health.actionable_recommendations) > 0
 
 

@@ -135,7 +135,7 @@ class AnalyticsService:
         elif skill_count >= 1:
             skill_score = 50.0
         else:
-            skill_score = 15.0
+            skill_score = 0.0
 
         # Category diversity bonus
         categories: Set[str] = {s.category for s in skills if s.category}
@@ -155,7 +155,7 @@ class AnalyticsService:
             if profile and profile.years_of_experience > 0:
                 exp_score = 40.0
             else:
-                exp_score = 15.0
+                exp_score = 0.0
 
         # 4. Education Coverage (0-100)
         edu_count = len(educations)
@@ -169,7 +169,7 @@ class AnalyticsService:
             else:
                 edu_score = 65.0
         else:
-            edu_score = 25.0
+            edu_score = 0.0
 
         # Weighted calculation
         overall = round(
@@ -258,7 +258,7 @@ class AnalyticsService:
                 ((match_stats["excellent"] + match_stats["strong"]) / total_matches) * 100.0, 1
             )
         else:
-            market_rate = 50.0  # Baseline expectation when discovery is pending
+            market_rate = 0.0
 
         # Blended Readiness
         readiness_score = round(
@@ -369,44 +369,40 @@ class AnalyticsService:
             for cs in candidate_skills:
                 job_skill_counts[cs.name] = max(1, int(total_analyzed * 0.6))
 
-        # Default fallback sample skills if no matches have occurred yet
-        if not job_skill_counts:
-            default_samples = ["Python", "FastAPI", "PostgreSQL", "Docker", "AWS", "TypeScript", "React", "GraphQL"]
-            for s in default_samples:
-                job_skill_counts[s] = 1
+        denom = total_analyzed if total_analyzed > 0 else None
 
-        denom = max(1, total_analyzed)
-
-        # Build Most Requested Skills
+        # Build Most Requested Skills strictly from persisted job/match records
         most_requested: List[SkillFrequencyItem] = []
-        for sname, count in sorted(job_skill_counts.items(), key=lambda x: x[1], reverse=True)[:15]:
-            has_it = sname.lower() in candidate_skill_names_lower
-            pct = round((count / denom) * 100.0, 1)
-            most_requested.append(
-                SkillFrequencyItem(
-                    name=sname,
-                    count=count,
-                    percentage=pct,
-                    in_candidate_profile=has_it,
-                    category="Core Technology",
+        if denom is not None:
+            for sname, count in sorted(job_skill_counts.items(), key=lambda x: x[1], reverse=True)[:15]:
+                has_it = sname.lower() in candidate_skill_names_lower
+                pct = round((count / denom) * 100.0, 1)
+                most_requested.append(
+                    SkillFrequencyItem(
+                        name=sname,
+                        count=count,
+                        percentage=pct,
+                        in_candidate_profile=has_it,
+                        category="Core Technology",
+                    )
                 )
-            )
 
-        # Build Missing Skills
+        # Build Missing Skills strictly from persisted match records
         missing_items: List[SkillFrequencyItem] = []
-        for sname, count in sorted(missing_skill_counts.items(), key=lambda x: x[1], reverse=True)[:12]:
-            pct = round((count / denom) * 100.0, 1)
-            priority = "High" if pct >= 25.0 else ("Medium" if pct >= 10.0 else "Low")
-            missing_items.append(
-                SkillFrequencyItem(
-                    name=sname,
-                    count=count,
-                    percentage=pct,
-                    in_candidate_profile=False,
-                    priority=priority,
-                    recommendation=f"Featured in {count} matched roles. Adding proficiency will elevate match scores.",
+        if denom is not None:
+            for sname, count in sorted(missing_skill_counts.items(), key=lambda x: x[1], reverse=True)[:12]:
+                pct = round((count / denom) * 100.0, 1)
+                priority = "High" if pct >= 25.0 else ("Medium" if pct >= 10.0 else "Low")
+                missing_items.append(
+                    SkillFrequencyItem(
+                        name=sname,
+                        count=count,
+                        percentage=pct,
+                        in_candidate_profile=False,
+                        priority=priority,
+                        recommendation=f"Featured in {count} matched roles. Adding proficiency may improve match alignment.",
+                    )
                 )
-            )
 
         # Emerging skills (modern stack keywords)
         emerging_keywords = {"Kubernetes", "AWS", "GCP", "GraphQL", "Tailwind", "Next.js", "AI/ML", "LangChain", "FastAPI", "Kafka", "Rust"}
@@ -425,14 +421,23 @@ class AnalyticsService:
                 )
         emerging_items.sort(key=lambda x: x.count, reverse=True)
 
-        # Recommendations
-        recommendations = [
-            f"Prioritize acquiring top missing skills: {', '.join([m.name for m in missing_items[:3]]) or 'Cloud deployment (AWS/Docker)'}."
-            if missing_items
-            else "Maintain your well-rounded skill coverage across modern fullstack tools.",
-            "Include technical project descriptions demonstrating your real-world usage of these competencies.",
-            "Re-run AI Matching after updating your profile skills to view improved scoring.",
-        ]
+        # Recommendations grounded strictly in actual analyzed records
+        if total_analyzed == 0:
+            recommendations = [
+                "Upload and parse a resume to populate your candidate skills.",
+                "Sync live job listings and run AI Matching to compute real skill demand and gaps.",
+            ]
+        elif missing_items:
+            recommendations = [
+                f"Prioritize acquiring top missing skills: {', '.join([m.name for m in missing_items[:3]])}.",
+                "Include project descriptions demonstrating your real-world usage of these competencies.",
+                "Re-run AI Matching after updating your profile skills to recalculate alignment.",
+            ]
+        else:
+            recommendations = [
+                "No missing skills were flagged across your currently analyzed job matches.",
+                "Re-run AI Matching after syncing new job listings to keep gap analysis current.",
+            ]
 
         response = SkillGapAnalysisResponse(
             total_analyzed_jobs=total_analyzed,

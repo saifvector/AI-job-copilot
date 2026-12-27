@@ -6,46 +6,6 @@ from core.jobs.providers.base import JobProvider, RawJob
 
 logger = logging.getLogger("core.jobs.providers.remoteok")
 
-# High-fidelity realistic fallback jobs for resilient offline/dev/test execution
-FALLBACK_REMOTEOK_JOBS = [
-    {
-        "id": "rok-101",
-        "position": "Senior Backend Engineer - Python / FastAPI",
-        "company": "Automattic",
-        "location": "Worldwide (Remote)",
-        "description": "We are seeking a Senior Backend Engineer proficient in Python, FastAPI, PostgreSQL, and distributed message queues. You will design scalable microservices and APIs.",
-        "url": "https://remoteok.com/remote-jobs/senior-backend-engineer-automattic",
-        "salary_min": 140000,
-        "salary_max": 185000,
-        "tags": ["Python", "FastAPI", "PostgreSQL", "Docker", "Redis"],
-        "date": "2026-09-25T12:00:00Z",
-    },
-    {
-        "id": "rok-102",
-        "position": "Staff AI / ML Infrastructure Architect",
-        "company": "GitLab",
-        "location": "Remote - US / Europe",
-        "description": "Lead the architecture of our LLM evaluation pipelines and AI agents platform. Strong expertise in PyTorch, Kubernetes, Gemini/OpenAI integrations, and vector search required.",
-        "url": "https://remoteok.com/remote-jobs/staff-ai-infrastructure-architect-gitlab",
-        "salary_min": 180000,
-        "salary_max": 230000,
-        "tags": ["Python", "Machine Learning", "Kubernetes", "PyTorch", "GCP"],
-        "date": "2026-09-26T14:30:00Z",
-    },
-    {
-        "id": "rok-103",
-        "position": "Full Stack Engineer (Next.js & TypeScript)",
-        "company": "Vercel",
-        "location": "Remote",
-        "description": "Build high-performance web applications using Next.js 15, TypeScript, Tailwind CSS, and Server Components. Work directly on developer experience tools.",
-        "url": "https://remoteok.com/remote-jobs/full-stack-engineer-vercel",
-        "salary_min": 130000,
-        "salary_max": 170000,
-        "tags": ["TypeScript", "Next.js", "React", "Tailwind CSS", "Node.js"],
-        "date": "2026-09-27T08:15:00Z",
-    },
-]
-
 
 class RemoteOKProvider(JobProvider):
     """
@@ -64,28 +24,29 @@ class RemoteOKProvider(JobProvider):
                 res = await client.head(self.API_URL, headers={"User-Agent": "AIJobCopilot/1.0"})
                 return res.status_code < 400
         except Exception:
-            return True  # Fallback mode is always operational
+            return False
 
     async def fetch_jobs(self, limit: int = 50) -> List[RawJob]:
-        logger.info(f"[{self.name}] Initiating job ingestion (limit: {limit})...")
+        logger.info(f"[{self.name}] Initiating live job ingestion (limit: {limit})...")
         raw_items = []
         try:
-            async with httpx.AsyncClient(timeout=6.0) as client:
+            async with httpx.AsyncClient(timeout=8.0) as client:
                 response = await client.get(
                     self.API_URL,
-                    headers={"User-Agent": "AIJobCopilot/1.0 (Enterprise Aggregator)"},
+                    headers={"User-Agent": "AIJobCopilot/1.0"},
                 )
                 if response.status_code == 200:
                     data = response.json()
-                    # RemoteOK first element is legal notice dict, actual jobs follow
                     job_records = [item for item in data if isinstance(item, dict) and "position" in item]
                     raw_items = job_records[:limit]
                     logger.info(f"[{self.name}] Successfully fetched {len(raw_items)} live jobs from API.")
+                else:
+                    logger.warning(f"[{self.name}] API returned HTTP {response.status_code}.")
         except Exception as exc:
-            logger.warning(f"[{self.name}] Live API fetch failed ({exc}). Utilizing resilient curated fallback jobs.")
+            logger.warning(f"[{self.name}] Live API fetch failed ({exc}). Returning 0 jobs (no mock fallback).")
 
         if not raw_items:
-            raw_items = FALLBACK_REMOTEOK_JOBS[:limit]
+            return []
 
         jobs: List[RawJob] = []
         for item in raw_items:

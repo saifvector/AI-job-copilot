@@ -153,7 +153,7 @@ async def submit_mock_interview_session(
     description="Retrieve interview readiness score, strong/weak areas, and a structured 4-week learning roadmap.",
 )
 async def get_career_coaching_insights(
-    role: str = Query("Senior Full-Stack Engineer", description="Target role context for readiness scoring"),
+    role: Optional[str] = Query(None, description="Target role context for readiness scoring"),
     user_id: uuid.UUID = Depends(get_current_user_id),
     service: InterviewService = Depends(get_interview_service),
 ) -> ApiResponse[CareerCoachingResponse]:

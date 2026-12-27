@@ -64,11 +64,11 @@ export default function AgentsPage() {
 
   // Agent execution modal state
   const [isExecModalOpen, setIsExecModalOpen] = React.useState(false);
-  const [execPayload, setExecPayload] = React.useState('{\n  "mode": "analyze",\n  "target_role": "Staff Software Engineer",\n  "skills": ["Python", "FastAPI", "PostgreSQL", "Docker", "Kubernetes"]\n}');
+  const [execPayload, setExecPayload] = React.useState('{}');
   const [execModelOverride, setExecModelOverride] = React.useState('');
 
   // Workflow trigger state
-  const [wfContext, setWfContext] = React.useState('{\n  "candidate_target_role": "Lead Distributed Systems Engineer",\n  "resume_skills": ["Python", "FastAPI", "PostgreSQL", "Kafka", "Kubernetes"]\n}');
+  const [wfContext, setWfContext] = React.useState('{}');
 
   // Model router simulation state
   const [routerTaskType, setRouterTaskType] = React.useState('resume_scoring');

@@ -82,9 +82,9 @@ async def init_db() -> None:
                 demo_profile = ProfileModel(
                     id=uuid.UUID("b0000000-0000-0000-0000-000000000001"),
                     user_id=demo_id,
-                    preferred_roles=["Staff Software Engineer", "Full Stack Architect"],
-                    preferred_locations=["Remote", "San Francisco, CA"],
-                    years_of_experience=8,
+                    preferred_roles=[],
+                    preferred_locations=[],
+                    years_of_experience=0,
                 )
                 session.add(demo_profile)
                 await session.commit()

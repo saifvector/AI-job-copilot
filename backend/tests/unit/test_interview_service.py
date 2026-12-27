@@ -159,8 +159,9 @@ async def test_career_coaching_and_roadmap(interview_service: InterviewService, 
     )
 
     assert coaching.role == "Senior AI Application Engineer"
-    assert 35.0 <= coaching.interview_readiness_score <= 100.0
-    assert len(coaching.strong_areas) > 0
+    assert 0.0 <= coaching.interview_readiness_score <= 100.0
+    assert isinstance(coaching.strong_areas, list)
+    assert isinstance(coaching.weak_areas, list)
     assert len(coaching.weak_areas) > 0
     assert len(coaching.skill_development_recommendations) >= 3
     assert len(coaching.learning_roadmap) == 4

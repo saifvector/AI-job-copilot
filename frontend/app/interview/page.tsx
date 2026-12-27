@@ -48,7 +48,7 @@ export default function InterviewDashboardPage() {
   useEffect(() => {
     fetchQuestions();
     fetchAnalytics();
-    fetchCoaching('Senior Full-Stack Engineer');
+    fetchCoaching();
     fetchSessions();
   }, [fetchQuestions, fetchAnalytics, fetchCoaching, fetchSessions]);
 

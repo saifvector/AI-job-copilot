@@ -43,11 +43,13 @@ async def test_lever_provider_fetch():
     assert provider.name == "Lever"
 
     jobs = await provider.fetch_jobs(limit=5)
-    assert len(jobs) > 0
-    first_job = jobs[0]
-    assert first_job.source == "Lever"
-    assert first_job.title
-    assert first_job.company
+    # Must never fabricate fake fallback listings when live Lever sites return 404/offline
+    assert isinstance(jobs, list)
+    if jobs:
+        first_job = jobs[0]
+        assert first_job.source == "Lever"
+        assert first_job.title
+        assert first_job.company
 
 
 @pytest.mark.asyncio
@@ -55,13 +57,10 @@ async def test_wellfound_provider_fetch():
     provider = WellfoundProvider()
     assert provider.name == "Wellfound"
 
+    # Without live Wellfound API credentials, returns empty list (no hardcoded jobs)
     jobs = await provider.fetch_jobs(limit=5)
-    assert len(jobs) > 0
-    first_job = jobs[0]
-    assert first_job.source == "Wellfound"
-    assert first_job.title
-    assert first_job.company
-    assert len(first_job.raw_skills) > 0
+    assert jobs == []
+    assert await provider.health_check() is False
 
 
 def test_job_provider_registry():

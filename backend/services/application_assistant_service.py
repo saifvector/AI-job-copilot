@@ -507,25 +507,25 @@ class ApplicationAssistantService:
         return await self.draft_repo.delete_draft(draft_id=did, user_id=uid)
 
     # -------------------------------------------------------------------------
-    # Helper Profile & Resume Extractors
+    # Helper Profile & Resume Extractors (persisted DB data only)
     # -------------------------------------------------------------------------
     async def _get_candidate_profile_dict(self, user_id: uuid.UUID) -> Dict[str, Any]:
         profile = await self.profile_repo.get_by_user_id(user_id)
         if not profile:
             return {
-                "name": "Candidate",
-                "email": "candidate@example.com",
-                "phone": "+1-555-0199",
-                "location": "San Francisco, CA",
-                "headline": "Software Engineer",
-                "summary": "Full-stack engineer with expertise in cloud and machine learning systems.",
+                "name": "",
+                "email": "",
+                "phone": "",
+                "location": "",
+                "headline": "",
+                "summary": "",
             }
         return {
-            "name": getattr(profile, "full_name", "Candidate") or "Candidate",
-            "email": getattr(profile, "email", "candidate@example.com") or "candidate@example.com",
-            "phone": getattr(profile, "phone", "+1-555-0199") or "+1-555-0199",
-            "location": getattr(profile, "location", "San Francisco, CA") or "San Francisco, CA",
-            "headline": getattr(profile, "headline", "Software Engineer") or "Software Engineer",
+            "name": getattr(profile, "full_name", "") or "",
+            "email": getattr(profile, "email", "") or "",
+            "phone": getattr(profile, "phone", "") or "",
+            "location": getattr(profile, "location", "") or "",
+            "headline": getattr(profile, "headline", "") or "",
             "summary": getattr(profile, "summary", "") or "",
         }
 
@@ -534,7 +534,7 @@ class ApplicationAssistantService:
             skills = await self.skill_repo.get_by_user_id(user_id)
             if skills:
                 return [s.name for s in skills]
-        return ["Python", "FastAPI", "React", "TypeScript", "PostgreSQL", "Docker", "Machine Learning"]
+        return []
 
     async def _get_candidate_experiences(self, user_id: uuid.UUID) -> List[Dict[str, Any]]:
         if self.experience_repo:
@@ -544,21 +544,13 @@ class ApplicationAssistantService:
                     {
                         "title": e.title,
                         "company": e.company,
-                        "start_date": str(e.start_date) if hasattr(e, "start_date") else "2022",
+                        "start_date": str(e.start_date) if hasattr(e, "start_date") and e.start_date else "",
                         "end_date": str(e.end_date) if hasattr(e, "end_date") and e.end_date else "Present",
                         "description": e.description or "",
                     }
                     for e in exps
                 ]
-        return [
-            {
-                "title": "Senior Software Engineer",
-                "company": "Tech Innovations Inc.",
-                "start_date": "2022",
-                "end_date": "Present",
-                "description": "Architected distributed microservices and optimized relational database queries.",
-            }
-        ]
+        return []
 
     async def _get_candidate_projects(self, user_id: uuid.UUID) -> List[Dict[str, Any]]:
         if self.project_repo:
@@ -568,17 +560,15 @@ class ApplicationAssistantService:
                     {
                         "title": p.title,
                         "description": p.description or "",
-                        "skills": [s.strip() for s in (p.technologies or "").split(",") if s.strip()] if hasattr(p, "technologies") and p.technologies else [],
+                        "skills": (
+                            [s.strip() for s in p.technologies.split(",") if s.strip()]
+                            if isinstance(getattr(p, "technologies", None), str)
+                            else list(getattr(p, "technologies", None) or [])
+                        ),
                     }
                     for p in projs
                 ]
-        return [
-            {
-                "title": "Brain Tumor Detection Engine",
-                "description": "Engineered an MRI image segmentation pipeline using U-Net architecture achieving 94% dice score.",
-                "skills": ["Python", "PyTorch", "Computer Vision"],
-            }
-        ]
+        return []
 
     async def _get_candidate_education(self, user_id: uuid.UUID) -> List[Dict[str, Any]]:
         if self.education_repo:
@@ -589,20 +579,12 @@ class ApplicationAssistantService:
                         "degree": ed.degree,
                         "field_of_study": ed.field_of_study,
                         "institution": ed.institution,
-                        "start_year": str(ed.start_year) if hasattr(ed, "start_year") else "2018",
-                        "end_year": str(ed.end_year) if hasattr(ed, "end_year") else "2022",
+                        "start_year": str(ed.start_year) if hasattr(ed, "start_year") and ed.start_year else "",
+                        "end_year": str(ed.end_year) if hasattr(ed, "end_year") and ed.end_year else "",
                     }
                     for ed in edus
                 ]
-        return [
-            {
-                "degree": "Bachelor of Science",
-                "field_of_study": "Computer Science",
-                "institution": "University of Technology",
-                "start_year": "2018",
-                "end_year": "2022",
-            }
-        ]
+        return []
 
     def _parse_options(self, raw_opts: Optional[str]) -> List[str]:
         if not raw_opts:
@@ -627,7 +609,7 @@ class ApplicationAssistantService:
         """
         job_dict = None
         if job:
-            salary_str = "$120,000 - $150,000"
+            salary_str = None
             if getattr(job, "salary_min", None) and getattr(job, "salary_max", None):
                 salary_str = f"${int(job.salary_min):,} - ${int(job.salary_max):,}"
             elif getattr(job, "salary", None):

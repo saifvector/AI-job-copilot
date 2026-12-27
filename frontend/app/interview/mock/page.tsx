@@ -34,7 +34,7 @@ export default function MockInterviewPage() {
   } = useInterviewStore();
 
   const [step, setStep] = useState<MockStep>('setup');
-  const [role, setRole] = useState('Senior Full-Stack Engineer');
+  const [role, setRole] = useState('');
   const [sessionQuestions, setSessionQuestions] = useState<InterviewQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -67,62 +67,11 @@ export default function MockInterviewPage() {
   };
 
   const handleStartSession = () => {
-    // Pick 4-5 balanced questions (technical, behavioral, architecture, project)
-    const pool = questions.length > 0 ? questions : [];
-    const selected = pool.slice(0, 5);
-
-    if (selected.length === 0) {
-      // Fallback questions if none exist
-      const fallbackQuestions: InterviewQuestion[] = [
-        {
-          id: 'mock-1',
-          preparationId: 'mock-prep',
-          category: 'Behavioral',
-          difficulty: 'Medium',
-          question: 'Describe a significant engineering challenge you faced and how you overcame it using the STAR method.',
-          sampleAnswer: 'In my previous project, we encountered severe latency in database queries. I initiated profiling, identified missing composite indexes, and implemented Redis caching, reducing p99 latency by 72%.',
-          explanation: 'Evaluates structured problem-solving and communication.',
-          isCompleted: false,
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: 'mock-2',
-          preparationId: 'mock-prep',
-          category: 'Technical',
-          difficulty: 'Hard',
-          question: 'Explain the difference between process concurrency and thread parallelism in Python. When would you choose asyncio over multiprocessing?',
-          sampleAnswer: 'Python has a GIL that prevents multiple native threads from executing Python bytecodes simultaneously. For I/O bound tasks, asyncio or threading is ideal. For CPU bound tasks, multiprocessing is required.',
-          explanation: 'Tests Python internals and runtime execution understanding.',
-          isCompleted: false,
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: 'mock-3',
-          preparationId: 'mock-prep',
-          category: 'System Design',
-          difficulty: 'Hard',
-          question: 'Design a distributed rate limiter that handles 100,000 requests per second across multiple regions with token bucket algorithm.',
-          sampleAnswer: 'I would use Redis with Lua scripts to ensure atomic token decrement, deployed regionally with local caching or sliding window rate limiting.',
-          explanation: 'Evaluates high-scale distributed systems and resilience.',
-          isCompleted: false,
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: 'mock-4',
-          preparationId: 'mock-prep',
-          category: 'Project-Based',
-          difficulty: 'Medium',
-          question: 'In your machine learning / computer vision projects (e.g. Brain Tumor Detection), why did you choose U-Net architecture and what evaluation metrics did you optimize?',
-          sampleAnswer: 'U-Net provides skip connections connecting contracting and expansive paths, preserving spatial detail crucial for segmenting small tumor boundaries. We optimized Dice Coefficient and IoU.',
-          explanation: 'Probes resume claims and architecture rationale.',
-          isCompleted: false,
-          createdAt: new Date().toISOString(),
-        },
-      ];
-      setSessionQuestions(fallbackQuestions);
-    } else {
-      setSessionQuestions(selected);
+    if (questions.length === 0) {
+      return;
     }
+    const selected = questions.slice(0, 5);
+    setSessionQuestions(selected);
 
     setCurrentIndex(0);
     setAnswers({});
@@ -266,15 +215,21 @@ export default function MockInterviewPage() {
             />
           </div>
 
-          <div className="pt-2 flex items-center justify-between border-t border-border/40">
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-border/40">
             <span className="text-xs text-muted-foreground">
               {questions.length > 0
-                ? `${Math.min(5, questions.length)} curated questions ready`
-                : 'Default 4-question comprehensive simulation ready'}
+                ? `${Math.min(5, questions.length)} persisted questions ready`
+                : 'No persisted interview questions yet — generate a question pack first.'}
             </span>
-            <Button onClick={handleStartSession} className="gap-2 font-semibold">
-              <Play className="w-4 h-4" /> Start Mock Interview
-            </Button>
+            {questions.length > 0 ? (
+              <Button onClick={handleStartSession} className="gap-2 font-semibold" disabled={!role.trim()}>
+                <Play className="w-4 h-4" /> Start Mock Interview
+              </Button>
+            ) : (
+              <Link href="/interview">
+                <Button variant="outline" size="sm">Generate Questions</Button>
+              </Link>
+            )}
           </div>
         </Card>
       )}

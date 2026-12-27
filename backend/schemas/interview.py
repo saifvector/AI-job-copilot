@@ -124,7 +124,7 @@ class RoadmapStepDTO(BaseModel):
 
 class CareerCoachingResponse(BaseModel):
     """Personalized career coaching guidance, readiness scoring, and roadmap."""
-    role: str
+    role: Optional[str] = None
     interview_readiness_score: float = Field(..., alias="interviewReadinessScore")
     strong_areas: List[str] = Field(default_factory=list, alias="strongAreas")
     weak_areas: List[str] = Field(default_factory=list, alias="weakAreas")

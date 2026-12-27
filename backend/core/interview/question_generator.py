@@ -100,19 +100,19 @@ class InterviewQuestionGenerator:
         """
         questions: List[Dict[str, Any]] = []
 
-        # 1. Project-Based & Resume-Based Questions
-        project_title = "Brain Tumor Detection"
-        if projects and len(projects) > 0:
+        # 1. Project-Based & Resume-Based Questions (only reference real persisted projects)
+        if projects and len(projects) > 0 and projects[0].get("title"):
             first_project = projects[0]
-            project_title = first_project.get("title", project_title)
-
-        questions.append({
-            "category": "Project-Based",
-            "difficulty": "Hard",
-            "question": f"For your '{project_title}' project, explain your model architecture in detail. Why did you choose U-Net over traditional CNNs or Vision Transformers, and what specific loss functions and evaluation metrics (e.g. Dice coefficient, IoU) did you use?",
-            "sampleAnswer": f"In the {project_title} project, I implemented a modified 2D/3D U-Net architecture characterized by an encoder-decoder path with skip connections that preserve high-resolution spatial feature maps crucial for fine boundary localization. I selected U-Net because biomedical segmentation often operates under limited annotated data where pixel-level localization is critical. I utilized a combined Binary Cross-Entropy (BCE) and Soft Dice Loss to counteract extreme class imbalance (tumor pixels vs. healthy tissue), achieving a mean Dice score of 0.89 and IoU of 0.81.",
-            "explanation": "Evaluates architectural comprehension, rationale behind framework decisions, and mathematical awareness of domain-specific loss functions.",
-        })
+            project_title = first_project.get("title", "")
+            project_desc = first_project.get("description", "")
+            techs = ", ".join(first_project.get("technologies") or []) or "the chosen stack"
+            questions.append({
+                "category": "Project-Based",
+                "difficulty": "Hard",
+                "question": f"Walk through the architecture of your '{project_title}' project ({techs}). What were the core trade-offs, bottlenecks, and metrics you tracked?",
+                "sampleAnswer": f"Frame your answer around the concrete problem in '{project_title}', your technical design decisions with {techs}, edge cases encountered, and measurable results." + (f" Reference context: {project_desc}" if project_desc else ""),
+                "explanation": "Evaluates architectural comprehension and rationale grounded in your actual project history.",
+            })
 
         questions.append({
             "category": "Resume-Based",
