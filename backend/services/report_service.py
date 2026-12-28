@@ -51,6 +51,8 @@ class ReportService:
         self.session = session
         if storage_dir:
             self.storage_dir = storage_dir
+        elif os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+            self.storage_dir = "/tmp/job_copilot_reports"
         else:
             base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             self.storage_dir = os.path.join(base_dir, "storage", "reports")

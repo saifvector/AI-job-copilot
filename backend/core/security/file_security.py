@@ -55,8 +55,13 @@ class QuarantineManager:
     Manages isolated quarantine staging for raw file uploads.
     Uploaded files are buffered in quarantine until all security gates pass.
     """
-    def __init__(self, quarantine_dir: str = "storage/quarantine"):
-        self.quarantine_dir = quarantine_dir
+    def __init__(self, quarantine_dir: Optional[str] = None):
+        if quarantine_dir:
+            self.quarantine_dir = quarantine_dir
+        elif os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+            self.quarantine_dir = "/tmp/job_copilot_quarantine"
+        else:
+            self.quarantine_dir = "storage/quarantine"
         os.makedirs(self.quarantine_dir, exist_ok=True)
 
     def stage_file(self, data: bytes, original_filename: str) -> str:

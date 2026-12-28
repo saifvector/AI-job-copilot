@@ -23,7 +23,12 @@ class BackupService:
     DEFAULT_RETENTION_DAYS = 30
 
     def __init__(self, backup_dir: Optional[str] = None):
-        self.backup_dir = backup_dir or self.DEFAULT_BACKUP_DIR
+        if backup_dir:
+            self.backup_dir = backup_dir
+        elif os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+            self.backup_dir = "/tmp/job_copilot_backups"
+        else:
+            self.backup_dir = self.DEFAULT_BACKUP_DIR
         os.makedirs(self.backup_dir, exist_ok=True)
 
     def _get_manifest_path(self, backup_id: str) -> str:

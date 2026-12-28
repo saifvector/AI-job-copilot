@@ -1,6 +1,8 @@
+import hmac
 import uuid
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from core.config import settings
 from core.dependencies import get_authenticated_user_id, get_job_service
 from schemas.common import ApiResponse
 from schemas.job import (
@@ -101,6 +103,33 @@ async def sync_jobs(
         data=sync_result,
         message=sync_result.message,
     )
+
+
+@router.get(
+    "/cron-sync",
+    response_model=ApiResponse[JobSyncResponse],
+    status_code=status.HTTP_200_OK,
+    summary="Scheduled Job Sync (Vercel Cron)",
+    description="Protected cron endpoint invoked by Vercel Cron using Authorization: Bearer <CRON_SECRET>.",
+)
+async def cron_sync_jobs(
+    authorization: Optional[str] = Header(default=None),
+    job_service: JobService = Depends(get_job_service),
+) -> ApiResponse[JobSyncResponse]:
+    expected = (settings.CRON_SECRET or "").strip()
+    if not expected:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="CRON_SECRET is not configured on this server.",
+        )
+    token = authorization[7:].strip() if authorization and authorization.startswith("Bearer ") else ""
+    if not token or not hmac.compare_digest(token, expected):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid cron authorization token.",
+        )
+    sync_result = await job_service.sync_jobs(source=None, limit_per_source=50)
+    return ApiResponse(data=sync_result, message=sync_result.message)
 
 
 @router.get(

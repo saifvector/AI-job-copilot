@@ -31,8 +31,12 @@ def start_job_scheduler() -> None:
     Initializes and starts the APScheduler background runner.
     Default interval: every 6 hours (configurable via SYNC_INTERVAL_HOURS env).
     """
-    if os.getenv("DISABLE_BACKGROUND_SCHEDULER", "false").lower() == "true":
-        logger.info("Background job scheduler is disabled via environment variable.")
+    if (
+        os.getenv("DISABLE_BACKGROUND_SCHEDULER", "false").lower() == "true"
+        or os.getenv("VERCEL")
+        or os.getenv("AWS_LAMBDA_FUNCTION_NAME")
+    ):
+        logger.info("Background job scheduler is disabled in serverless / configured environment.")
         return
 
     interval_hours = int(os.getenv("SYNC_INTERVAL_HOURS", "6"))

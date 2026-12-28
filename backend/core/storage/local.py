@@ -10,7 +10,10 @@ class LocalStorageProvider(StorageProvider):
     """Local filesystem storage provider with strict path traversal protection."""
 
     def __init__(self, base_dir: Optional[str] = None) -> None:
-        default_dir = Path(__file__).resolve().parent.parent.parent / "uploads"
+        if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+            default_dir = Path("/tmp/job_copilot_uploads")
+        else:
+            default_dir = Path(__file__).resolve().parent.parent.parent / "uploads"
         self.base_dir = Path(base_dir).resolve() if base_dir else default_dir.resolve()
         self.base_dir.mkdir(parents=True, exist_ok=True)
 

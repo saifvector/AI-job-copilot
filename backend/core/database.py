@@ -1,6 +1,8 @@
+import os
 import time
 from typing import AsyncGenerator, Dict, Any
 from sqlalchemy import text
+from sqlalchemy.pool import NullPool
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -34,14 +36,22 @@ engine_kwargs: Dict[str, Any] = {
     "future": True,
 }
 
-# Connection pool settings for PostgreSQL
+# Connection pool settings: use NullPool in serverless (Vercel/Lambda) to avoid exhausting Postgres connections
 if "sqlite" not in db_url:
-    engine_kwargs.update({
-        "pool_size": settings.DATABASE_POOL_SIZE,
-        "max_overflow": settings.DATABASE_MAX_OVERFLOW,
-        "pool_pre_ping": True,
-        "pool_recycle": 1800,
-    })
+    if settings.is_serverless:
+        engine_kwargs["poolclass"] = NullPool
+    else:
+        engine_kwargs.update({
+            "pool_size": settings.DATABASE_POOL_SIZE,
+            "max_overflow": settings.DATABASE_MAX_OVERFLOW,
+            "pool_pre_ping": True,
+            "pool_recycle": 1800,
+        })
+elif settings.is_serverless:
+    logger.warning(
+        "SQLite DATABASE_URL detected in a serverless environment; "
+        "data will NOT persist across invocations. Configure PostgreSQL (DATABASE_URL)."
+    )
 
 engine: AsyncEngine = create_async_engine(db_url, **engine_kwargs)
 

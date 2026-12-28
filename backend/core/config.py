@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from typing import List, Literal, Optional, Union
 from pydantic import AnyHttpUrl, Field, field_validator, model_validator
@@ -64,6 +65,16 @@ class Settings(BaseSettings):
     SMTP_USE_SSL: bool = False
     EMAIL_FROM: str = "noreply@localhost"
     FRONTEND_URL: str = "http://localhost:3000"
+
+    # Serverless / Vercel Runtime Configuration
+    DISABLE_BACKGROUND_SCHEDULER: bool = False
+    CRON_SECRET: str = ""
+    BLOB_READ_WRITE_TOKEN: str = ""
+    BLOB_ACCESS_MODE: Literal["private", "public"] = "private"
+
+    @property
+    def is_serverless(self) -> bool:
+        return bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
 
     @property
     def effective_cookie_secure(self) -> bool:
