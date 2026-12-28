@@ -14,19 +14,33 @@ from core.logging import get_logger
 
 logger = get_logger(__name__)
 
+# Prefer explicit DATABASE_URL env var; fall back to Vercel/Supabase Marketplace vars
+raw_db_url = (
+    os.getenv("DATABASE_URL")
+    or os.getenv("POSTGRES_URL_NON_POOLING")
+    or os.getenv("POSTGRES_URL")
+    or settings.DATABASE_URL
+)
+
 # Ensure URL uses asyncpg for PostgreSQL
-db_url = settings.DATABASE_URL
+db_url = raw_db_url
 if db_url.startswith("postgresql://"):
     db_url = db_url.replace("postgresql://", "postgresql+asyncpg://", 1)
 elif db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql+asyncpg://", 1)
 
-# Strip Prisma-specific query parameters like ?schema=public incompatible with asyncpg
+# Normalize query parameters incompatible with asyncpg (Prisma schema, sslmode, supa pooler tags)
 if "?" in db_url:
     import urllib.parse
     parsed = urllib.parse.urlparse(db_url)
     query_params = urllib.parse.parse_qs(parsed.query)
     query_params.pop("schema", None)
+    query_params.pop("supa", None)
+    query_params.pop("channel_binding", None)
+    if "sslmode" in query_params:
+        sslmode = query_params.pop("sslmode")[0]
+        if sslmode in ("require", "verify-ca", "verify-full") and "ssl" not in query_params:
+            query_params["ssl"] = ["require"]
     new_query = urllib.parse.urlencode(query_params, doseq=True)
     db_url = urllib.parse.urlunparse(parsed._replace(query=new_query))
 
@@ -35,6 +49,10 @@ engine_kwargs: Dict[str, Any] = {
     "echo": settings.DATABASE_ECHO,
     "future": True,
 }
+
+# Disable asyncpg prepared statement cache when using Supabase PgBouncer transaction pooler
+if "pooler.supabase.com" in db_url or ":6543/" in db_url:
+    engine_kwargs["connect_args"] = {"statement_cache_size": 0}
 
 # Connection pool settings: use NullPool in serverless (Vercel/Lambda) to avoid exhausting Postgres connections
 if "sqlite" not in db_url:
