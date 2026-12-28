@@ -224,7 +224,7 @@ def create_application() -> FastAPI:
         }
 
     # 5. Versioned API Router & Public Platform API
-    from api.public.v1 import public_v1_router
+    from api.external.v1 import public_v1_router
     app.include_router(api_v1_router, prefix=settings.API_V1_STR)
     app.include_router(public_v1_router, prefix="/api/public/v1")
 
